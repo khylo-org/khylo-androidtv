@@ -183,9 +183,9 @@ fun StartupFlow(onExit: () -> Unit) {
 }
 
 @Composable
-private fun StepFrame(title: String, subtitle: String? = null, content: @Composable () -> Unit) {
+private fun StepFrame(title: String, subtitle: String? = null, focusKey: Any? = title, content: @Composable () -> Unit) {
 	Column(
-		Modifier.fillMaxSize().padding(horizontal = 96.dp, vertical = 56.dp).autoFocusContent(title),
+		Modifier.fillMaxSize().padding(horizontal = 96.dp, vertical = 56.dp).autoFocusContent(focusKey),
 		horizontalAlignment = Alignment.CenterHorizontally,
 	) {
 		Image(painterResource(R.drawable.app_logo), contentDescription = "Khylo", modifier = Modifier.width(220.dp))
@@ -206,12 +206,39 @@ private fun StepFrame(title: String, subtitle: String? = null, content: @Composa
 private fun ServersStep(startup: StartupViewModel, message: String?, onPick: (Server) -> Unit, onAdd: () -> Unit) {
 	val stored by startup.storedServers.collectAsState()
 	val discovered by startup.discoveredServers.collectAsState()
-	LaunchedEffect(Unit) { startup.reloadStoredServers() }
+	val searching by startup.searching.collectAsState()
+	var removing by remember { mutableStateOf(false) }
+	// Every time this screen opens the network is searched again, not only when the app starts
+	LaunchedEffect(Unit) {
+		startup.reloadStoredServers()
+		startup.loadDiscoveryServers()
+	}
+	// Nothing left to remove: back to choosing
+	LaunchedEffect(stored.isEmpty()) { if (stored.isEmpty()) removing = false }
+
+	if (removing) {
+		// Focus goes back into the row after each removal, so the remote never loses its place
+		StepFrame(
+			"Remove a server",
+			"Choose a server to remove from this TV. Its saved profiles are removed too. You can add it again later.",
+			focusKey = stored.size,
+		) {
+			LazyRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+				items(stored, key = { it.id.toString() }) { server ->
+					ServerTile(server, foundOnNetwork = false, removing = true, onClick = { startup.deleteServer(server.id) })
+				}
+			}
+			Spacer(Modifier.height(32.dp))
+			KButton("Done", onClick = { removing = false }, icon = KIcons.Check, style = KButtonStyle.Primary)
+		}
+		return
+	}
+
 	val servers = (stored + discovered.filter { d -> stored.none { it.id == d.id } })
 
-	StepFrame("Choose a server", "Khylo servers you've used, and ones found on your network.") {
-		if (servers.isEmpty()) {
-			KText("No servers found yet.", style = KhyloType.Body)
+	StepFrame("Choose a server", "Khylo servers you've used, and ones found on this TV's network.") {
+		if (servers.isEmpty() && !searching) {
+			KText("No servers yet.", style = KhyloType.Body)
 			Spacer(Modifier.height(24.dp))
 		}
 		LazyRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -220,17 +247,50 @@ private fun ServersStep(startup: StartupViewModel, message: String?, onPick: (Se
 				ServerTile(server, foundOnNetwork = stored.none { it.id == server.id }, onClick = { onPick(server) })
 			}
 		}
-		Spacer(Modifier.height(32.dp))
-		KButton("Add a server", onClick = onAdd, icon = KIcons.Add, style = if (servers.isEmpty()) KButtonStyle.Primary else KButtonStyle.Secondary)
+		Spacer(Modifier.height(24.dp))
+		// What the network search is doing, so it's clear there is one and what it can't do
+		if (searching) {
+			Row(verticalAlignment = Alignment.CenterVertically) {
+				KSpinner(size = 18.dp)
+				Spacer(Modifier.width(12.dp))
+				KText("Looking for Khylo servers on this TV's network…", style = KhyloType.Caption)
+			}
+		} else if (discovered.isEmpty()) {
+			KText(
+				"No server answered on this TV's network. A server on a different network (another VLAN or subnet) can't be found " +
+					"this way: add it with its address.",
+				style = KhyloType.Caption,
+				textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+			)
+		}
+		Spacer(Modifier.height(28.dp))
+		Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+			KButton("Add a server", onClick = onAdd, icon = KIcons.Add, style = if (servers.isEmpty()) KButtonStyle.Primary else KButtonStyle.Secondary)
+			KButton(if (searching) "Searching…" else "Search again", onClick = { startup.loadDiscoveryServers() }, icon = KIcons.Retry)
+			if (stored.isNotEmpty()) {
+				KButton("Remove a server", onClick = { removing = true }, icon = KIcons.Remove, style = KButtonStyle.Ghost)
+			}
+		}
 		message?.let {
 			Spacer(Modifier.height(18.dp))
-			KText(it, style = KhyloType.Body, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+			StatusText(it)
 		}
 	}
 }
 
+/** A message from connecting: the sentence, and below it, smaller, what each address did (see [addServerFailureMessage]). */
 @Composable
-private fun ServerTile(server: Server, foundOnNetwork: Boolean, onClick: () -> Unit) {
+private fun StatusText(text: String) {
+	val parts = text.split("\n\n", limit = 2)
+	KText(parts[0], style = KhyloType.Body, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+	if (parts.size > 1) {
+		Spacer(Modifier.height(10.dp))
+		KText(parts[1], style = KhyloType.Caption, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+	}
+}
+
+@Composable
+private fun ServerTile(server: Server, foundOnNetwork: Boolean, removing: Boolean = false, onClick: () -> Unit) {
 	val (source, focused) = rememberFocusState()
 	Column(
 		Modifier
@@ -248,6 +308,10 @@ private fun ServerTile(server: Server, foundOnNetwork: Boolean, onClick: () -> U
 		if (foundOnNetwork) {
 			Spacer(Modifier.height(8.dp))
 			KText("Found on your network. Choose it only if this is your server's address.", style = KhyloType.Caption, maxLines = 3)
+		}
+		if (removing) {
+			Spacer(Modifier.height(8.dp))
+			KText("Select to remove from this TV", style = KhyloType.Caption, maxLines = 1)
 		}
 	}
 }
@@ -300,7 +364,7 @@ private fun AddServerStep(startup: StartupViewModel, onAdded: (Server) -> Unit, 
 		KButton(if (busy) "Connecting…" else "Connect", onClick = ::connect, style = KButtonStyle.Primary, enabled = !busy)
 		status?.let {
 			Spacer(Modifier.height(18.dp))
-			KText(it, style = KhyloType.Body)
+			StatusText(it)
 		}
 	}
 }
@@ -373,7 +437,7 @@ private fun TrustStep(
 			}
 			status?.let {
 				Spacer(Modifier.height(18.dp))
-				KText(it, style = KhyloType.Body, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+				StatusText(it)
 			}
 		}
 	}

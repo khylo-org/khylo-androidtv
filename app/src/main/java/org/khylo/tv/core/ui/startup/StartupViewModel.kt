@@ -43,6 +43,10 @@ class StartupViewModel(
 
 	private val discoveryMutex = Mutex()
 
+	// True while the home network is being searched for servers, so the screen can say so
+	private val _searching = MutableStateFlow(false)
+	val searching = _searching.asStateFlow()
+
 	fun getServer(id: UUID) = serverRepository.storedServers.value
 		.find { it.id == id }
 
@@ -76,7 +80,12 @@ class StartupViewModel(
 
 		viewModelScope.launch(Dispatchers.IO) {
 			discoveryMutex.withLock {
-				serverRepository.loadDiscoveryServers()
+				_searching.value = true
+				try {
+					serverRepository.loadDiscoveryServers()
+				} finally {
+					_searching.value = false
+				}
 			}
 		}
 	}

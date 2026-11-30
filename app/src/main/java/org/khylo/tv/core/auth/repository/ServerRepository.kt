@@ -31,6 +31,7 @@ import org.khylo.sdk.model.api.BrandingOptionsDto
 import org.khylo.sdk.model.api.ServerDiscoveryInfo
 import org.khylo.sdk.model.serializer.toUUID
 import timber.log.Timber
+import java.io.IOException
 import java.time.Instant
 import java.util.UUID
 
@@ -85,13 +86,21 @@ class ServerRepositoryImpl(
 	override suspend fun loadDiscoveryServers() {
 		val servers = mutableListOf<Server>()
 
-		KhyloDiscovery
-			.discoverLocalServers()
-			.map(ServerDiscoveryInfo::toServer)
-			.collect { server ->
-				servers += server
-				_discoveredServers.emit(servers.toList())
-			}
+		try {
+			KhyloDiscovery
+				.discoverLocalServers()
+				.map(ServerDiscoveryInfo::toServer)
+				.collect { server ->
+					servers += server
+					_discoveredServers.emit(servers.toList())
+				}
+		} catch (err: IOException) {
+			// No network to search (yet): nothing was found
+			Timber.w(err, "Couldn't search the network for servers")
+		}
+
+		// What answered this time, also when nothing did, so a server that has gone away doesn't stay on the screen
+		_discoveredServers.emit(servers.toList())
 	}
 
 	override fun setCurrentServer(server: Server?) {
