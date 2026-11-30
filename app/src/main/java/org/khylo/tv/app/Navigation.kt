@@ -24,6 +24,10 @@ sealed interface Route {
 	data object SignInAnotherDevice : Route {
 		override val fullScreen = true
 	}
+	/** Type a code: approve your own password reset, or let a device sign in as you. */
+	data object ApproveCode : Route {
+		override val fullScreen = true
+	}
 	data class Library(val view: BaseItemDto) : Route
 	data class Genre(val view: BaseItemDto, val genre: BaseItemDto) : Route
 	data class Details(val itemId: UUID) : Route

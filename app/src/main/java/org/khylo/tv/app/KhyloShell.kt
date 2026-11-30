@@ -241,6 +241,7 @@ private fun RouteContent(route: Route, otherLibraries: List<BaseItemDto>) {
 		Route.LiveChannels -> org.khylo.tv.livechannels.LiveChannelsScreen()
 		Route.Profiles -> org.khylo.tv.profiles.ProfilesScreen()
 		Route.SignInAnotherDevice -> org.khylo.tv.settings.SignInAnotherDeviceScreen()
+		Route.ApproveCode -> org.khylo.tv.settings.ApproveCodeScreen()
 		is Route.Library -> when (route.view.collectionType) {
 			CollectionType.MOVIES, CollectionType.TVSHOWS -> org.khylo.tv.library.MediaLibraryScreen(route.view)
 			CollectionType.MUSIC -> org.khylo.tv.listen.MusicLibraryScreen(route.view)
