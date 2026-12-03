@@ -453,7 +453,6 @@
     <string name="pref_audio">เสียง</string>
     <string name="pref_direct_stream_live_off">ใช้การแปลงโค้ดเมื่อจำเป็น</string>
     <string name="pref_direct_stream_live_on">ปิดใช้งานการแปลงโค้ด</string>
-    <string name="home_section_resume_book">อ่านต่อ</string>
     <string name="action_login">เข้าสู่ระบบ</string>
     <string name="action_use_password">ใช้รหัสผ่าน</string>
     <string name="action_use_quickconnect">ใช้ Quick Connect</string>

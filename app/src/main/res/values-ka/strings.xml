@@ -332,7 +332,6 @@
     <string name="color_darkgrey">მუქი ნაცრისფერი</string>
     <string name="pref_subtitles_size">ტექსტის ზომა</string>
     <string name="pref_subtitles_bold">სქელი ტექსტი</string>
-    <string name="home_section_resume_book">კითხვის გაგრძელება</string>
     <string name="action_login">შესვლა</string>
     <string name="login_other_options">სხვა პარამეტრები:</string>
     <string name="pref_telemetry_category">ანგარიში ავარიის შესახებ</string>

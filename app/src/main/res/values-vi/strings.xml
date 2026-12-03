@@ -407,7 +407,6 @@
     <string name="action_use_quickconnect">Dùng Kết Nối Nhanh</string>
     <string name="action_use_password">Sử dụng mật khẩu</string>
     <string name="action_login">Đăng nhập</string>
-    <string name="home_section_resume_book">Tiếp tục đọc</string>
     <string name="lbl_shuffle_queue">Chuyển đổi xáo trộn</string>
     <string name="state_disabled">Đã Tắt</string>
     <string name="live_tv_preferences">Tùy chọn TV trực tiếp</string>

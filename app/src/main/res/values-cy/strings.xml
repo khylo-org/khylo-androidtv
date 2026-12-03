@@ -138,7 +138,6 @@
     <string name="pref_audio">Sain</string>
     <string name="pref_direct_stream_live_off">Defnyddir trawsgodio pan fod angen</string>
     <string name="pref_direct_stream_live_on">Trawsgodio wedi\'i ddiffodd</string>
-    <string name="home_section_resume_book">Parhau i ddarllen</string>
     <string name="video_error_unknown_error">Methwyd llwytho\'r fideo</string>
     <string name="pref_max_bitrate_title">Cyfradd didau ffrydio uchaf</string>
     <string name="lbl_cancel_series">Canslo cyfres</string>

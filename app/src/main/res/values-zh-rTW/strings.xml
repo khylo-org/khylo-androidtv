@@ -302,7 +302,6 @@
     <string name="lbl_tv_channel_status">%2$d 個頻道中的第 %1$d 個</string>
     <string name="lbl_subtitle_track">選擇字幕軌</string>
     <string name="lbl_audio_track">選擇音軌</string>
-    <string name="home_section_resume_book">繼續閱讀</string>
     <string name="pref_direct_stream_live_on">停用轉碼</string>
     <string name="pref_direct_stream_live_off">只在必要的時候轉檔</string>
     <string name="pref_audio">音訊</string>

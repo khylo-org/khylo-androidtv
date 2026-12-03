@@ -402,7 +402,6 @@
     <string name="pref_accounts">Accounts</string>
     <string name="sort_accounts_by">Sort accounts by</string>
     <string name="pref_customization">Customisation</string>
-    <string name="home_section_resume_book">Continue reading</string>
     <string name="lbl_shuffle_queue">Toggle shuffle</string>
     <string name="episode_name_special">special</string>
     <string name="server_setup_incomplete">The setup of this server has not been completed. Open Khylo in a web browser to finish setup before signing in.</string>

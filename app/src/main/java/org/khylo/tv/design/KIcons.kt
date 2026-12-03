@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.OpenInFull
@@ -63,7 +62,6 @@ object KIcons {
 	val Mirror = Icons.Rounded.Cast
 	val Record = Icons.Rounded.FiberManualRecord
 	val Music = Icons.Rounded.MusicNote
-	val Book = Icons.Rounded.MenuBook
 	val Audiobook = Icons.Rounded.Headphones
 	val Podcast = Icons.Rounded.Podcasts
 	val Collection = Icons.Rounded.VideoLibrary

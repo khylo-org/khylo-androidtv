@@ -426,7 +426,6 @@
     <string name="pref_audio">Ήχος</string>
     <string name="sort_accounts_by">Ταξινόμηση χρηστών κατά</string>
     <string name="app_notification_uimode_invalid">Αυτή η εφαρμογή είναι βελτιστοποιημένη για τηλεοράσεις. Για άλλες συσκευές προτείνουμε να χρησιμοποιήσετε την εφαρμογή για κινητά.</string>
-    <string name="home_section_resume_book">Συνέχεια διαβάσματος</string>
     <string name="image_size_smallest">Μικρότερο</string>
     <string name="lbl_subtitle_delay">Καθυστέρηση υποτίτλων</string>
     <string name="state_disabled">Ανενεργό</string>

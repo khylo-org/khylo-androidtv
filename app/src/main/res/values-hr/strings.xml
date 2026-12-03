@@ -427,7 +427,6 @@
     <string name="color_blue">Plavo</string>
     <string name="pref_login">Prijavi se</string>
     <string name="pref_login_description">Serveri, računi i automatska prijava</string>
-    <string name="home_section_resume_book">Nastavi čitati</string>
     <string name="server_unsupported_notification">Server koristi Khylo verziju %1$s koja nije podržana. Molimo ažurirajte verziju servera na %2$s kako bi nastavili koristiti ovu aplikaciju.</string>
     <string name="pref_crash_reports_enabled">Prijave o greški biti će poslane na vaš zadnje korišteni server</string>
     <string name="pref_crash_reports_disabled">Prijava o greški neće biti podnesena</string>

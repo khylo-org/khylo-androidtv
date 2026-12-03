@@ -285,7 +285,6 @@
     <string name="action_use_quickconnect">Використати Quick Connect</string>
     <string name="action_use_password">Використати пароль</string>
     <string name="action_login">Вхід</string>
-    <string name="home_section_resume_book">Продовжити читання</string>
     <string name="pref_direct_stream_live_on">Перекодування вимкнено</string>
     <string name="pref_direct_stream_live_off">Перекодування виконується при необхідності</string>
     <string name="pref_audio">Звук</string>

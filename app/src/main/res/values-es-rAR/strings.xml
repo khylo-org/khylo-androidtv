@@ -343,7 +343,6 @@
     <string name="lbl_stretch">Estirar</string>
     <string name="lbl_auto_crop">Recorte automático</string>
     <string name="lbl_community_rating">Puntuación de la comunidad</string>
-    <string name="home_section_resume_book">Continuar leyendo</string>
     <string name="pref_direct_stream_live_on">La transcodificación está deshabilitada</string>
     <string name="pref_direct_stream_live_off">Se transcodifica cuando sea necesario</string>
     <string name="pref_audio">Audio</string>

@@ -24,6 +24,7 @@ import org.khylo.sdk.api.client.ApiClient
 import org.khylo.sdk.api.client.exception.ApiClientException
 import org.khylo.sdk.api.client.extensions.itemsApi
 import org.khylo.sdk.model.api.BaseItemDtoQueryResult
+import org.khylo.sdk.model.api.BaseItemKind
 import org.khylo.sdk.model.api.ImageType
 import org.khylo.sdk.model.extensions.ticks
 import org.koin.core.component.KoinComponent
@@ -80,6 +81,8 @@ class MediaContentProvider : ContentProvider(), KoinComponent {
 		val items by api.itemsApi.getItems(
 			searchTerm = query,
 			recursive = true,
+			// The TV app has no book reader, so Google TV's search never offers books
+			excludeItemTypes = listOf(BaseItemKind.BOOK),
 			limit = limit,
 			fields = ItemRepository.itemFields
 		)

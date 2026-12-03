@@ -46,6 +46,9 @@ data class ChannelPage(val channels: List<BaseItemDto>, val total: Int)
  */
 internal fun List<BaseItemDto>.oneEpisodePerShow(): List<BaseItemDto> = distinctBy { it.seriesId ?: it.id }
 
+/** The TV app has no book reader, so no query brings back books (audiobooks still come). */
+private val NO_BOOKS = listOf(BaseItemKind.BOOK)
+
 /** Results of a search inside one library (music also has artists and songs). */
 data class LibrarySearchResults(
 	val main: List<BaseItemDto> = emptyList(),
@@ -62,9 +65,9 @@ data class SearchResults(
 	val channels: List<BaseItemDto> = emptyList(),
 	val people: List<BaseItemDto> = emptyList(),
 	val music: List<BaseItemDto> = emptyList(),
-	val books: List<BaseItemDto> = emptyList(),
+	val audiobooks: List<BaseItemDto> = emptyList(),
 ) {
-	val isEmpty: Boolean get() = titles.isEmpty() && episodes.isEmpty() && channels.isEmpty() && people.isEmpty() && music.isEmpty() && books.isEmpty()
+	val isEmpty: Boolean get() = titles.isEmpty() && episodes.isEmpty() && channels.isEmpty() && people.isEmpty() && music.isEmpty() && audiobooks.isEmpty()
 }
 
 /**
@@ -151,9 +154,29 @@ class KhyloRepository(private val api: ApiClient) {
 
 	// ---- Home -----------------------------------------------------------------------------
 
+	/**
+	 * The profile's libraries. The TV app has no book reader (books are read on a phone, tablet or
+	 * the web), so a Books library shows only its audiobooks, and one with no audiobooks is left out.
+	 */
 	suspend fun libraries(): List<BaseItemDto> = withContext(Dispatchers.IO) {
-		api.userViewsApi.getUserViews(includeHidden = false).content.items
+		val views = api.userViewsApi.getUserViews(includeHidden = false).content.items
+		coroutineScope {
+			views.map { view ->
+				async { view.takeUnless { it.collectionType == CollectionType.BOOKS && !hasAudiobooks(it) } }
+			}.awaitAll().filterNotNull()
+		}
 	}
+
+	/** Whether a library holds any audiobooks (kept when the server can't say, rather than hidden). */
+	private suspend fun hasAudiobooks(library: BaseItemDto): Boolean = runCatching {
+		api.itemsApi.getItems(
+			parentId = library.id,
+			recursive = true,
+			includeItemTypes = listOf(BaseItemKind.AUDIO_BOOK),
+			limit = 1,
+			enableTotalRecordCount = false,
+		).content.items.isNotEmpty()
+	}.getOrDefault(true)
 
 	suspend fun homeRows(): List<KhyloRow> = withContext(Dispatchers.IO) {
 		coroutineScope {
@@ -237,6 +260,7 @@ class KhyloRepository(private val api: ApiClient) {
 		val response = api.itemsApi.getItems(
 			parentId = library.id,
 			includeItemTypes = types,
+			excludeItemTypes = NO_BOOKS,
 			recursive = types != null,
 			genreIds = genre?.id?.takeUnless { byName }?.let { listOf(it) },
 			genres = genre?.name?.takeIf { byName }?.let { listOf(it) },
@@ -363,7 +387,7 @@ class KhyloRepository(private val api: ApiClient) {
 				parentId = library.id,
 				recursive = true,
 				includeItemTypes = listOf(
-					BaseItemKind.AUDIO_BOOK, BaseItemKind.MUSIC_ALBUM, BaseItemKind.BOOK, BaseItemKind.SERIES,
+					BaseItemKind.AUDIO_BOOK, BaseItemKind.MUSIC_ALBUM, BaseItemKind.SERIES,
 					BaseItemKind.MOVIE, BaseItemKind.BOX_SET, BaseItemKind.FOLDER, BaseItemKind.PHOTO_ALBUM,
 				),
 				imageTypes = listOf(ImageType.PRIMARY),
@@ -395,7 +419,7 @@ class KhyloRepository(private val api: ApiClient) {
 			sortBy = listOf(ItemSortBy.SORT_NAME),
 			fields = cardFields,
 			imageTypeLimit = 1,
-		).content.items.filter { it.mediaType != MediaType.AUDIO }
+		).content.items.filter { it.mediaType != MediaType.AUDIO && it.mediaType != MediaType.BOOK }
 	}
 
 	/** The categories (genres) a library's titles fall under. */
@@ -467,6 +491,7 @@ class KhyloRepository(private val api: ApiClient) {
 		api.itemsApi.getItems(
 			parentId = parentId,
 			includeItemTypes = types,
+			excludeItemTypes = NO_BOOKS,
 			fields = cardFields,
 			sortBy = listOf(ItemSortBy.SORT_NAME),
 			imageTypeLimit = 1,
@@ -498,7 +523,7 @@ class KhyloRepository(private val api: ApiClient) {
 			val episodes = items(listOf(BaseItemKind.EPISODE), 60)
 			val channels = items(listOf(BaseItemKind.TV_CHANNEL), 30)
 			val music = items(listOf(BaseItemKind.MUSIC_ALBUM, BaseItemKind.MUSIC_ARTIST), 40)
-			val books = items(listOf(BaseItemKind.BOOK, BaseItemKind.AUDIO_BOOK), 60)
+			val audiobooks = items(listOf(BaseItemKind.AUDIO_BOOK), 60)
 			val people = async {
 				runCatching { api.personsApi.getPersons(searchTerm = query, limit = 20).content.items }.getOrDefault(emptyList())
 			}
@@ -519,7 +544,7 @@ class KhyloRepository(private val api: ApiClient) {
 				people = rank(people.await().filter { it.imageTags?.isNotEmpty() == true || it.name != null }) { it.name }.take(16),
 				music = rank(music.await()) { it.name },
 				// An audiobook comes as many parts; show each book once
-				books = rank(books.await().distinctBy { if (it.type == BaseItemKind.AUDIO_BOOK) it.album ?: it.parentId?.toString() ?: it.id.toString() else it.id.toString() }) { it.album ?: it.name },
+				audiobooks = rank(audiobooks.await().distinctBy { it.album ?: it.parentId?.toString() ?: it.id.toString() }) { it.album ?: it.name },
 			)
 		}
 	}
@@ -570,11 +595,11 @@ class KhyloRepository(private val api: ApiClient) {
 		UpNextHidden.hide(api, seriesId)
 	}
 
-	// ---- Music, audiobooks and books -----------------------------------------------------
+	// ---- Music and audiobooks ------------------------------------------------------------
 
 	/**
 	 * Search inside one library. Music finds artists, albums and songs; other libraries find their
-	 * own titles (movies, shows, books, audiobooks, ...). Ranked the same way as the main search.
+	 * own titles (movies, shows, audiobooks, ...). Ranked the same way as the main search.
 	 */
 	suspend fun searchLibrary(view: BaseItemDto, term: String): LibrarySearchResults = withContext(Dispatchers.IO) {
 		val query = term.trim()
@@ -590,6 +615,7 @@ class KhyloRepository(private val api: ApiClient) {
 				searchTerm = query,
 				recursive = true,
 				includeItemTypes = types,
+				excludeItemTypes = NO_BOOKS,
 				fields = cardFields,
 				imageTypeLimit = 1,
 				limit = limit,
@@ -609,11 +635,7 @@ class KhyloRepository(private val api: ApiClient) {
 					)
 				}
 				else -> {
-					val types = when {
-						view.collectionType == CollectionType.BOOKS -> listOf(BaseItemKind.BOOK, BaseItemKind.AUDIO_BOOK)
-						else -> typesFor(view)
-					}
-					val found = find(types, 80)
+					val found = find(typesFor(view), 80)
 						// Folders are only containers; audiobooks come as parts, so show each book once
 						.filter { it.isFolder != true || it.type in listOf(BaseItemKind.SERIES, BaseItemKind.MUSIC_ALBUM, BaseItemKind.BOX_SET) }
 						.distinctBy { if (it.type == BaseItemKind.AUDIO_BOOK) it.album ?: it.id.toString() else it.id.toString() }
@@ -762,21 +784,6 @@ class KhyloRepository(private val api: ApiClient) {
 			fields = cardFields,
 			enableUserData = true,
 		).content.items.ifEmpty { listOf(part) }
-	}
-
-	/** Downloads a book's file to [target] (skipped when it's already there). */
-	suspend fun downloadBook(item: BaseItemDto, target: java.io.File, http: okhttp3.OkHttpClient) = withContext(Dispatchers.IO) {
-		if (target.exists() && target.length() > 0) return@withContext
-		val request = okhttp3.Request.Builder()
-			.url("${api.baseUrl}/Items/${item.id}/Download")
-			.header("Authorization", "MediaBrowser Token=\"${api.accessToken}\"")
-			.build()
-		http.newCall(request).execute().use { response ->
-			check(response.isSuccessful) { "HTTP ${response.code}" }
-			val partial = java.io.File(target.parentFile, target.name + ".part")
-			partial.outputStream().use { out -> response.body!!.byteStream().copyTo(out) }
-			partial.renameTo(target)
-		}
 	}
 
 	// ---- Player extras --------------------------------------------------------------------

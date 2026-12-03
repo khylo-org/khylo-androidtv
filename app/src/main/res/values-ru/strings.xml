@@ -401,7 +401,6 @@
     <string name="pref_browsing">Навигация</string>
     <string name="pref_behavior">Поведение</string>
     <string name="pref_accounts">Учётные записи</string>
-    <string name="home_section_resume_book">Продолжение чтения</string>
     <string name="lbl_shuffle_queue">Переключить перемешивание</string>
     <string name="login_quickconnect_step_3">3. Введите следующий код:</string>
     <string name="login_quickconnect_step_2">2. Откройте меню пользователя и перейдите на страницу Быстрого подключения</string>

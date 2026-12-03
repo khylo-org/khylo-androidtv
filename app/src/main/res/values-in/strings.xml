@@ -480,7 +480,6 @@
     <string name="pref_behavior">Perilaku</string>
     <string name="pref_theme">Tema</string>
     <string name="pref_direct_stream_live_off">Transkode akan dipakai ketika dibutuhkan</string>
-    <string name="home_section_resume_book">Lanjutkan Membaca</string>
     <string name="app_notification_beta">Aplikasi diperbarui ke %1$s
 \nTerima kasih telah bergabung ke dalam program Khylo beta.</string>
     <string name="item_delete_confirm_message">Yakin ingin menghapus item ini dari server? Tindakan ini tidak dapat dibatalkan.</string>

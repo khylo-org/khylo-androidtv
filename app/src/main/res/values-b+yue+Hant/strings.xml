@@ -439,7 +439,6 @@
     <string name="pref_audio">音訊</string>
     <string name="pref_direct_stream_live_off">有需要嗰陣會用轉碼</string>
     <string name="pref_direct_stream_live_on">轉碼已停用</string>
-    <string name="home_section_resume_book">繼續睇</string>
     <string name="action_login">登入</string>
     <string name="action_use_password">用密碼</string>
     <string name="action_use_quickconnect">用快速連線</string>

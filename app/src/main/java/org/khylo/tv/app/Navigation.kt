@@ -46,9 +46,6 @@ sealed interface Route {
 	data class Audiobook(val item: BaseItemDto) : Route {
 		override val fullScreen = true
 	}
-	data class Reader(val item: BaseItemDto) : Route {
-		override val fullScreen = true
-	}
 	data class MultiView(val channels: List<BaseItemDto>) : Route {
 		override val fullScreen = true
 	}

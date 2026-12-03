@@ -405,7 +405,6 @@
     <string name="state_disabled">Deshabilitado</string>
     <string name="action_use_password">Usar contraseña</string>
     <string name="action_login">Iniciar sesión</string>
-    <string name="home_section_resume_book">Continuar leyendo</string>
     <string name="image_size_xlarge">Extra-grande</string>
     <string name="image_size_smallest">El mas pequeño</string>
     <string name="image_type_poster">Póster</string>

@@ -136,7 +136,6 @@
     <string name="lbl_episodes">Епизоди</string>
     <string name="lbl_album">Албум</string>
     <string name="lbl_runs">Изпълнява</string>
-    <string name="home_section_resume_book">Продължете да четете</string>
     <string name="lbl_record_any_channel">Записване на всякакъв канал</string>
     <string name="lbl_program_ended">Програмата завърши</string>
     <string name="msg_set_to_record">Програмата е настроена за запис</string>

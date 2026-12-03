@@ -453,7 +453,6 @@
     <string name="pref_subtitles">Altyazılar</string>
     <string name="pref_direct_stream_live_on">Kod dönüştürme devre dışı bırakıldı</string>
     <string name="pref_direct_stream_live_off">Gerektiğinde kod dönüştürme kullanılır</string>
-    <string name="home_section_resume_book">Okumaya devam et</string>
     <string name="action_login">Oturum aç</string>
     <string name="input_username">Kullanıcı adı</string>
     <string name="login_other_options">Diğer seçenekler:</string>

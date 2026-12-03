@@ -347,7 +347,6 @@
     <string name="home_section_livetv">Tiešraides TV</string>
     <string name="server_issue_timeout">Savienojuma noildze</string>
     <string name="pref_libraries">Bibliotēkas</string>
-    <string name="home_section_resume_book">Turpināt lasīt</string>
     <string name="pref_refresh_rate_scale_on_tv">Mērogošana TV</string>
     <string name="input_username">Lietotājvārds</string>
     <string name="action_connect">Savienot</string>

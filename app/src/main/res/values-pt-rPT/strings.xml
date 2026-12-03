@@ -358,7 +358,6 @@
     <string name="lbl_community_rating">Classificação da comunidade</string>
     <string name="lbl_playback_speed">Velocidade de reprodução</string>
     <string name="lbl_shuffle_queue">Reprodução aleatória</string>
-    <string name="home_section_resume_book">Continuar a ler</string>
     <string name="pref_direct_stream_live_on">A transcodificação está desativada</string>
     <string name="pref_direct_stream_live_off">A transcodificação é utilizada quando necessária</string>
     <string name="pref_audio">Áudio</string>

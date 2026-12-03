@@ -145,7 +145,7 @@ private fun WatchIndicator(
 }
 
 // Media types that need to show a user progress bar (based on playedPercentage in userData)
-private val progressMediaTypes = setOf(MediaType.VIDEO, MediaType.BOOK)
+private val progressMediaTypes = setOf(MediaType.VIDEO)
 
 @Composable
 private fun ProgressIndicator(

@@ -29,7 +29,7 @@
 - **Movies and TV Shows** in clean tabs: Recommended, Browse, Collections, Playlists and Categories.
 - **A premium video player.** Real seeking, subtitles, audio tracks, quality, a sleep timer, favorites, Skip Intro / Recap / Credits (or auto-skip), and an Up Next countdown.
 - **Live TV and Khylo TV** with a real guide and Multi View.
-- **Music, audiobooks and books,** each with its own player or reader.
+- **Music and audiobooks,** each with its own player.
 - **Home and kids profiles,** with sign-in by code or QR code. No typing passwords on a remote.
 - **Back takes you back** to exactly where you were, and the app keeps the TV awake while video plays.
 

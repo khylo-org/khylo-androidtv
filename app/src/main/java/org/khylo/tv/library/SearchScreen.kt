@@ -146,13 +146,13 @@ fun SearchScreen() {
 						}
 					}
 				}
-				if (found.books.isNotEmpty()) item(key = "books") {
-					ResultRow("Books & audiobooks") {
-						items(found.books, key = { it.id }) { item ->
+				if (found.audiobooks.isNotEmpty()) item(key = "audiobooks") {
+					ResultRow("Audiobooks") {
+						items(found.audiobooks, key = { it.id }) { item ->
 							KCard(
 								imageUrl = repository.imageUrl(item),
 								title = item.album ?: item.name.orEmpty(),
-								subtitle = if (item.type == org.khylo.sdk.model.api.BaseItemKind.AUDIO_BOOK) "Audiobook" else "Book",
+								subtitle = item.albumArtist ?: item.artists?.firstOrNull(),
 								width = 140.dp,
 								showTitle = true,
 								onClick = { openItem(navigator, item) },

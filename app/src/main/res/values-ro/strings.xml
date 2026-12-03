@@ -478,7 +478,6 @@
     </plurals>
     <string name="image_size_xlarge">Extra-Mare</string>
     <string name="lbl_subtitle_delay">Întârziere subtitrări</string>
-    <string name="home_section_resume_book">Continuă să citești</string>
     <string name="pref_screensaver_inapp_enabled">Folosește screensaver-ul din aplicație</string>
     <plurals name="minutes">
         <item quantity="one">Un minut</item>

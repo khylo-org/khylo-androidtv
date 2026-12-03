@@ -458,7 +458,6 @@
     <string name="home_section_i">Hjemseksjon %1$d</string>
     <string name="color_pink">Rosa</string>
     <string name="pref_playback_description">Video, undertekster, Direkte-TV, neste</string>
-    <string name="home_section_resume_book">Fortsett å lese</string>
     <string name="pref_screensaver_inapp_timeout">Start skjermsparer etter</string>
     <string name="searchable_hint">Søk i Khylo</string>
     <string name="searchable_settings_description">Medier</string>

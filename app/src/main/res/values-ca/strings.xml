@@ -407,7 +407,6 @@
     <string name="input_username">Nom d\'usuari</string>
     <string name="action_use_password">Fes servir una contrasenya</string>
     <string name="action_login">Inici de sessió</string>
-    <string name="home_section_resume_book">Continua llegint</string>
     <string name="pref_direct_stream_live_on">La transcodificació està desactivada</string>
     <string name="pref_direct_stream_live_off">La transcodificació es fa servir quan sigui necessària</string>
     <string name="pref_audio">Àudio</string>

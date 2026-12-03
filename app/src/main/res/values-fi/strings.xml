@@ -226,7 +226,6 @@
     <string name="lbl_starting_early_ending_on_schedule">Aloitetaan %1$s etuajassa ja lopetetaan ohjelmiston mukaisesti</string>
     <string name="image_type_thumbnail">Pienoiskuva</string>
     <string name="lbl_on">Kanavalla</string>
-    <string name="home_section_resume_book">Jatka lukemista</string>
     <string name="pref_direct_stream_live_on">Transkoodaus ei ole käytössä</string>
     <string name="pref_direct_stream_live_off">Transkoodausta käytetään tarvittaessa</string>
     <string name="pref_audio">Ääni</string>

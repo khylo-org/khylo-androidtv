@@ -80,8 +80,12 @@ import org.khylo.tv.settings.SettingsScreen
 import org.khylo.tv.livechannels.toItemId
 import org.koin.compose.koinInject
 
-/** Audiobook libraries (the server's own type, not one the app's SDK knows by name). */
-fun isAudiobookLibrary(view: BaseItemDto) = "audiobook" in view.name.orEmpty().lowercase()
+/**
+ * Audiobook libraries (the server's own type, not one the app's SDK knows by name). A Books library
+ * counts too: the TV app has no reader, so it only ever shows a library's audiobooks.
+ */
+fun isAudiobookLibrary(view: BaseItemDto) =
+	view.collectionType == CollectionType.BOOKS || "audiobook" in view.name.orEmpty().lowercase()
 
 fun libraryIcon(view: BaseItemDto): ImageVector {
 	val name = view.name.orEmpty().lowercase()
@@ -91,9 +95,8 @@ fun libraryIcon(view: BaseItemDto): ImageVector {
 		view.collectionType == CollectionType.MUSIC -> KIcons.Music
 		view.collectionType == CollectionType.BOXSETS -> KIcons.Collection
 		view.collectionType == CollectionType.HOMEVIDEOS || view.collectionType == CollectionType.PHOTOS -> KIcons.Photos
-		"audiobook" in name -> KIcons.Audiobook
 		"podcast" in name -> KIcons.Podcast
-		view.collectionType == CollectionType.BOOKS || "book" in name -> KIcons.Book
+		isAudiobookLibrary(view) || "book" in name -> KIcons.Audiobook
 		else -> KIcons.Collection
 	}
 }
@@ -110,6 +113,8 @@ fun KhyloShell(onExit: () -> Unit) {
 	LaunchedEffect(Unit) {
 		org.khylo.tv.handoff.HandoffInbox.incomingPlays.collect { incoming ->
 			val item = runCatching { repository.item(incoming.itemId) }.getOrNull() ?: return@collect
+			// Books aren't opened on the TV (read them on a phone, tablet or the web)
+			if (item.type == org.khylo.sdk.model.api.BaseItemKind.BOOK) return@collect
 			val route = Route.Player(item, incoming.startPositionMs, null, incoming.mediaSourceId, incoming.audioStreamIndex, incoming.subtitleStreamIndex)
 			// Replace whatever is on screen if it is already a player, so Back doesn't return to the old one
 			if (navigator.current is Route.Player) navigator.replace(route) else navigator.go(route)
@@ -152,7 +157,7 @@ fun KhyloShell(onExit: () -> Unit) {
 	val liveChannelsEnabled by produceState(false) { value = channelsApi.isEnabled() }
 
 	// The bar stays short: Home, the live sections, Movies and TV. Everything else
-	// (music, books, audiobooks, collections, ...) lives under More.
+	// (music, audiobooks, collections, ...) lives under More.
 	val mainLibraries = libraries.filter { it.collectionType == CollectionType.MOVIES || it.collectionType == CollectionType.TVSHOWS }
 		.sortedBy { if (it.collectionType == CollectionType.MOVIES) 0 else 1 }
 	val otherLibraries = libraries.filter {
@@ -255,7 +260,6 @@ private fun RouteContent(route: Route, otherLibraries: List<BaseItemDto>) {
 		is Route.MultiView -> MultiViewScreen(route.channels)
 		is Route.Music -> org.khylo.tv.listen.MusicPlayerScreen(route.item, route.shuffle)
 		is Route.Audiobook -> org.khylo.tv.listen.AudiobookPlayerScreen(route.item)
-		is Route.Reader -> org.khylo.tv.reader.ReaderScreen(route.item)
 	}
 }
 

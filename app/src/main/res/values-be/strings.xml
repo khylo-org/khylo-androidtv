@@ -517,7 +517,6 @@
     <string name="pref_behavior">Паводзіны</string>
     <string name="pref_login_description">Серверы, уліковыя запісы, аўтаматычны ўваход</string>
     <string name="pref_direct_stream_live_on">Перакадзіраванне адключана</string>
-    <string name="home_section_resume_book">Чытаць далей</string>
     <string name="action_login">Увайсці</string>
     <string name="action_use_password">Выкарыстаць пароль</string>
     <string name="action_use_quickconnect">Выкарыстаць Quick Connect</string>

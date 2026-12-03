@@ -383,7 +383,6 @@
     <string name="pref_audio">Sauti</string>
     <string name="pref_direct_stream_live_off">Ugeuzaji wa mfumo wa faili hutumika inapohitajika</string>
     <string name="pref_direct_stream_live_on">Ugeuzaji wa mfumo wa faili umezimwa</string>
-    <string name="home_section_resume_book">Endelea kusoma</string>
     <string name="action_login">Ingia</string>
     <string name="action_use_password">Tumia nywila</string>
     <string name="action_use_quickconnect">Tumia Muunganisho wa Haraka</string>

@@ -383,7 +383,6 @@
     <string name="action_use_quickconnect">Utilizar Conexión Rápida</string>
     <string name="action_use_password">Usar contraseña</string>
     <string name="action_login">Iniciar sesión</string>
-    <string name="home_section_resume_book">Continuar leyendo</string>
     <string name="pref_direct_stream_live_on">La transcodificación esta deshabilitada</string>
     <string name="pref_direct_stream_live_off">La transcodificación se utiliza cuando es necesaria</string>
     <string name="pref_audio">Audio</string>

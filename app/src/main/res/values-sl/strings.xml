@@ -283,7 +283,6 @@
     <string name="login_connect_to">Povezujem na %1$s</string>
     <string name="input_password">Geslo</string>
     <string name="action_use_password">Uporabi geslo</string>
-    <string name="home_section_resume_book">Nadaljuj branje</string>
     <string name="pref_direct_stream_live_on">Transkodiranje je onemogočeno</string>
     <string name="pref_direct_stream_live_off">Transkodiranje se uporablja po potrebi</string>
     <string name="pref_subtitles">Podnapisi</string>

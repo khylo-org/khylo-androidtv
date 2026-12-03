@@ -346,7 +346,6 @@
     <string name="color_red">Punane</string>
     <string name="server_issue_timeout">Ühendus aegunud</string>
     <string name="pref_customization_description">Teema, kodu, ümberkaardistamine</string>
-    <string name="home_section_resume_book">Jätka lugemist</string>
     <string name="action_login">Logi sisse</string>
     <string name="action_use_password">Kasuta parooli</string>
     <string name="pref_crash_report_logs_disabled">Logisid krahhiaruannetesse ei kaasata</string>

@@ -392,7 +392,6 @@
     <string name="server_issue_unsupported_version">Serveris naudoja %1$s versiją, kuri nepalaikoma</string>
     <string name="server_issue_ssl_handshake">SSL jungimasis nepavyko</string>
     <string name="pref_direct_stream_live_off">Transkodavimas naudojamas kai būtina</string>
-    <string name="home_section_resume_book">Tęsti skaitymą</string>
     <string name="pref_playback_description">Vaizdo įrašai, Subtitrai, Tiesioginė TV, Toliau</string>
     <string name="input_password">Slaptažodis</string>
     <string name="action_use_password">Naudoti slaptažodį</string>

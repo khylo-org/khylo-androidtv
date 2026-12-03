@@ -262,8 +262,8 @@ fun DetailsScreen(itemId: UUID) {
 		if (current.type == BaseItemKind.BOX_SET || current.type == BaseItemKind.PLAYLIST) value = runCatching { repository.children(current.id) }.getOrDefault(emptyList())
 	}
 
-	// Music, audiobooks and books show their cover art beside the title
-	val coverUrl = if (current.type in listOf(BaseItemKind.MUSIC_ALBUM, BaseItemKind.AUDIO, BaseItemKind.MUSIC_ARTIST, BaseItemKind.AUDIO_BOOK, BaseItemKind.BOOK)) {
+	// Music and audiobooks show their cover art beside the title
+	val coverUrl = if (current.type in listOf(BaseItemKind.MUSIC_ALBUM, BaseItemKind.AUDIO, BaseItemKind.MUSIC_ARTIST, BaseItemKind.AUDIO_BOOK)) {
 		repository.imageUrl(current, org.khylo.sdk.model.api.ImageType.PRIMARY, 600)
 			?: current.albumId?.let { id -> current.albumPrimaryImageTag?.let { tag -> repository.imageUrlFor(id, tag, 600) } }
 	} else null
@@ -390,7 +390,7 @@ fun DetailsScreen(itemId: UUID) {
 							else -> {
 								if (resumeMs > 0) {
 									KButton(resumeLabel(current), onClick = { navigator.go(playRoute(current)) }, icon = playIcon(current), style = KButtonStyle.Primary, modifier = Modifier.focusRequester(primaryFocus))
-									if (current.type !in listOf(BaseItemKind.AUDIO_BOOK, BaseItemKind.BOOK)) {
+									if (current.type != BaseItemKind.AUDIO_BOOK) {
 										KButton("Start over", onClick = { navigator.go(playRoute(current, 0)) }, icon = KIcons.Retry)
 									}
 								} else {
@@ -692,30 +692,26 @@ fun PersonScreen(personId: UUID, name: String) {
 fun bookTitle(item: BaseItemDto): String =
 	item.album?.takeIf { item.type == BaseItemKind.AUDIO_BOOK && it.isNotBlank() } ?: item.name.orEmpty()
 
-/** Where Play takes an item: music and audiobooks have their own players, books open to read. */
+/** Where Play takes an item: music and audiobooks have their own players. */
 fun playRoute(item: BaseItemDto, startPositionMs: Long? = null): Route = when (item.type) {
 	BaseItemKind.MUSIC_ALBUM, BaseItemKind.AUDIO, BaseItemKind.MUSIC_ARTIST -> Route.Music(item)
 	BaseItemKind.AUDIO_BOOK -> Route.Audiobook(item)
-	BaseItemKind.BOOK -> Route.Reader(item)
 	else -> Route.Player(item, startPositionMs)
 }
 
 private fun playLabel(item: BaseItemDto) = when (item.type) {
 	BaseItemKind.AUDIO_BOOK -> "Listen"
-	BaseItemKind.BOOK -> "Read"
 	BaseItemKind.MUSIC_ALBUM, BaseItemKind.MUSIC_ARTIST -> "Play all"
 	else -> "Play"
 }
 
 private fun resumeLabel(item: BaseItemDto) = when (item.type) {
 	BaseItemKind.AUDIO_BOOK -> "Keep listening"
-	BaseItemKind.BOOK -> "Keep reading"
 	else -> "Resume"
 }
 
 private fun playIcon(item: BaseItemDto) = when (item.type) {
 	BaseItemKind.AUDIO_BOOK -> KIcons.Audiobook
-	BaseItemKind.BOOK -> KIcons.Book
 	else -> KIcons.Play
 }
 

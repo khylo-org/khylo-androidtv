@@ -423,7 +423,6 @@
     <string name="pref_home_description">표시할 항목 설정</string>
     <string name="pref_audio">오디오</string>
     <string name="pref_direct_stream_live_off">필요하면 트랜스코딩</string>
-    <string name="home_section_resume_book">계속 읽기</string>
     <string name="login_connect_to">%1$s에 연결 중</string>
     <string name="login_other_options">다른 옵션:</string>
     <string name="pref_refresh_rate_scale_on_tv">TV에 맞추기</string>

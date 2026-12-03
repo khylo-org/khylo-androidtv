@@ -335,7 +335,6 @@
     <string name="lbl_no_items">Eingir miðlar</string>
     <string name="lbl_all_items">Allar miðlar</string>
     <string name="lbl_prev_item">Undanfarni miðil</string>
-    <string name="home_section_resume_book">Hald áfram at lesa</string>
     <string name="episode_name_special">eykapartur</string>
     <string name="item_deleted">%1$s strikaður</string>
     <string name="item_deletion_failed">Bar ikki til at strika %1$s</string>

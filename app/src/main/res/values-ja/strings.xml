@@ -517,7 +517,6 @@
     <string name="seek_error">シーク不能</string>
     <string name="lbl_name_date">%1$s (%2$s)</string>
     <string name="home_section_active_recordings">再生中録画</string>
-    <string name="home_section_resume_book">読み続ける</string>
     <string name="indicator_subtitles_hearing_impaired">SDH</string>
     <string name="clear_image_cache_content">使用: %1$s</string>
     <string name="all_channels">すべてのチャンネル</string>

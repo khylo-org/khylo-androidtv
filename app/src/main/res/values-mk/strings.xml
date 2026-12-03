@@ -186,7 +186,6 @@
     <string name="disable_ui_mode_warning">Оневозможи предупредување за тип на уред</string>
     <string name="license_version">Верзија</string>
     <string name="color_white">Бела</string>
-    <string name="home_section_resume_book">Продолжи со читање</string>
     <string name="item_deletion_failed">Неуспешно бришење на %1$s</string>
     <string name="lbl_show_premieres">Прикажи сезонски премиери</string>
     <string name="user_picker_last_user_title">Неодамна користени</string>

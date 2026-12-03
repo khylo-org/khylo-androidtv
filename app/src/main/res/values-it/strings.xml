@@ -401,7 +401,6 @@
     <string name="pref_customization_description">Tema, home, rimappatura</string>
     <string name="pref_home_description">Configura sezioni mostrate</string>
     <string name="pref_behavior">Comportamento</string>
-    <string name="home_section_resume_book">Continua a leggere</string>
     <string name="lbl_shuffle_queue">Riproduzione casuale</string>
     <string name="login_quickconnect_step_3">3. Inserisci il seguente codice:</string>
     <string name="login_quickconnect_step_2">2. Apri il menù utente e vai sulla pagina Quick Connect</string>

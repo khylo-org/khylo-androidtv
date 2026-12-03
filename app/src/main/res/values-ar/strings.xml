@@ -426,7 +426,6 @@
     <string name="image_size_smallest">الأصغر</string>
     <string name="image_size_xlarge">كبير جدًا</string>
     <string name="color_pink">وردي</string>
-    <string name="home_section_resume_book">متابعة القراءة</string>
     <string name="action_use_password">استخدام كلمة مرور</string>
     <string name="login_connect_to">الاتصال بـ %1$s</string>
     <string name="login_other_options">خيارات أخرى:</string>
