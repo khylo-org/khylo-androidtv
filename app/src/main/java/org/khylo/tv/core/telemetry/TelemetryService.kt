@@ -66,13 +66,7 @@ object TelemetryService {
 			if (url.isNullOrBlank()) throw ReportSenderException("No telemetry crash report URL available.")
 			if (token.isNullOrBlank()) throw ReportSenderException("No telemetry crash report token available.")
 
-			// The report carries the sign-in key, so plain http is only used on the home network (the rule for every other request)
 			val target = URL(url)
-			if (!target.protocol.equals("https", ignoreCase = true) &&
-				!org.khylo.tv.data.HomeNetwork.isHomeAddress(java.net.InetAddress.getByName(target.host))
-			) {
-				throw ReportSenderException("Not sending a crash report over plain http outside the home network.")
-			}
 
 			// Create connection
 			val connection = target.openConnection() as HttpURLConnection

@@ -109,8 +109,6 @@ val appModule = module {
 						)
 					}
 				)
-				// Plain http is for the home network only; anywhere else needs https
-				.addNetworkInterceptor(org.khylo.tv.data.CleartextGuard())
 				// The server sees (and logs) this header: say who we are, nothing else
 				.addNetworkInterceptor { chain ->
 					chain.proceed(chain.request().newBuilder().header("User-Agent", "Khylo TV/${BuildConfig.VERSION_NAME}").build())

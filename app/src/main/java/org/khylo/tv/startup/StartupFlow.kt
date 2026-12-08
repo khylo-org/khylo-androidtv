@@ -584,7 +584,7 @@ private fun PasswordStep(server: Server, initialUsername: String, onCode: () -> 
 			KButton(if (busy) "Signing in…" else "Sign in", onClick = { login.login(username, password) }, style = KButtonStyle.Primary, enabled = !busy && username.isNotBlank())
 			KButton("Use a code instead", onClick = onCode, icon = KIcons.Code)
 		}
-		// Plain http is only ever used on the home network, but the password isn't encrypted on the way
+		// Plain http is always allowed; it only says that the password isn't encrypted on the way
 		if (server.address.startsWith("http://", ignoreCase = true)) {
 			Spacer(Modifier.height(14.dp))
 			KText("This connection isn't encrypted. Check that it's your own server.", style = KhyloType.Caption)

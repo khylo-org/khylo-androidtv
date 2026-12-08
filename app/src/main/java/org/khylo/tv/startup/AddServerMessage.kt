@@ -27,12 +27,6 @@ internal fun addServerFailureMessage(state: UnableToConnectState, typed: String)
 			"The secure connection to that address failed."
 		else ->
 			"Couldn't reach a Khylo server there. Check the address, e.g. 192.168.1.20:8096." +
-				// Plain http is only for the home network, so a name that isn't https gets the reason too
-				(if (address.any { it.isLetter() } && !secure) {
-					" A server outside your home network needs https://, for example https://khylo.example.com."
-				} else {
-					""
-				}) +
 				// A name that works from outside often doesn't from inside the same home: many routers can't reach their own
 				// public address (no "NAT loopback"). Nothing answered at all, so say so and point to the home address
 				(if (address.any { it.isLetter() } && issues.isNotEmpty() && issues.all { it is RecommendedServerIssue.ServerUnreachable }) {

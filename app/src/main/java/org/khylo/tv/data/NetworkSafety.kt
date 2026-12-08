@@ -3,45 +3,6 @@ package org.khylo.tv.data
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.Response
-import java.io.IOException
-import java.net.Inet6Address
-import java.net.InetAddress
-
-/**
- * What counts as the home network: this TV itself, the private address ranges every router hands out, the link-local
- * range, and the 100.64.0.0/10 range VPNs such as Tailscale use. Anything else is the internet.
- */
-object HomeNetwork {
-	fun isHomeAddress(address: InetAddress): Boolean {
-		if (address.isLoopbackAddress || address.isSiteLocalAddress || address.isLinkLocalAddress) return true
-		val bytes = address.address
-		return when (address) {
-			// fc00::/7, the private range of IPv6
-			is Inet6Address -> (bytes[0].toInt() and 0xFE) == 0xFC
-			// 100.64.0.0/10
-			else -> bytes.size == 4 && (bytes[0].toInt() and 0xFF) == 100 && (bytes[1].toInt() and 0xC0) == 0x40
-		}
-	}
-}
-
-/**
- * Plain http is only for the home network. Before a request that isn't https is sent, the address the connection
- * really reached is checked: anything outside the home network is refused, so a password or sign-in is never sent in
- * the clear over the internet (also after a redirect). Checked on the connection itself, so it doesn't matter what the
- * address looked like when it was typed.
- */
-class CleartextGuard : Interceptor {
-	override fun intercept(chain: Interceptor.Chain): Response {
-		val request = chain.request()
-		if (!request.url.isHttps) {
-			val reached = chain.connection()?.socket()?.inetAddress
-			if (reached == null || !HomeNetwork.isHomeAddress(reached)) {
-				throw IOException("Khylo only connects to a server outside your home network over https.")
-			}
-		}
-		return chain.proceed(request)
-	}
-}
 
 /** The server this TV is signed in to, and the Authorization header that signs requests to it in. */
 class ServerSignIn(val server: HttpUrl, val authorization: String)

@@ -55,11 +55,11 @@ class AddServerMessageTests : FunSpec({
 		message shouldContain "http://khylo.example.net: the name wasn't found (DNS)"
 	}
 
-	test("an address nothing answered at gets the general sentence, with the https hint for a name") {
+	test("an address nothing answered at gets the general sentence, and never says https is needed") {
 		val timedOut = RecommendedServerIssue.ServerUnreachable(TimeoutException("slow"))
 		addServerFailureMessage(failed(timedOut), "192.168.1.5") shouldContain "Couldn't reach a Khylo server there"
 		addServerFailureMessage(failed(timedOut), "192.168.1.5") shouldNotContain "https://"
-		addServerFailureMessage(failed(timedOut), "khylo.example.com") shouldContain "needs https://"
+		addServerFailureMessage(failed(timedOut), "khylo.example.com") shouldNotContain "needs https://"
 		addServerFailureMessage(failed(timedOut), "https://khylo.example.com") shouldNotContain "needs https://"
 	}
 })
