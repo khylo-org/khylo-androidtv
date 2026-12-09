@@ -30,7 +30,7 @@
         <!-- Progress Bar -->
         <item name="progressBackground">@color/grey_transparent</item>
         <item name="progressPrimary">@color/khylo_blue</item>
-        <item name="progressSecondary">@color/khylo_purple</item>
+        <item name="progressSecondary">@color/khylo_orange_dark</item>
 
         <!-- Custom Styles for Elements -->
         <item name="android:datePickerStyle">@style/DatePickerCustom</item>

@@ -1,7 +1,7 @@
 <resources>
     <!-- Base Colors -->
     <color name="khylo_blue">#d97732</color>
-    <color name="khylo_purple">#aa5cc3</color>
+    <color name="khylo_orange_dark">#b8622a</color>
     <color name="midnight_blue">#031A6B</color>
     <color name="indigo_dye">#033860</color>
     <color name="spanish_blue">#1E76BA</color>

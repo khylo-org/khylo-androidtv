@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.khylo.sdk.api.client.ApiClient
+import org.khylo.sdk.api.client.extensions.get
 import org.khylo.sdk.api.client.extensions.hlsSegmentApi
 import org.khylo.sdk.api.client.extensions.mediaInfoApi
 import org.khylo.sdk.api.client.extensions.playStateApi
@@ -48,6 +49,8 @@ data class PlayerUiState(
 	val positionMs: Long = 0,
 	val durationMs: Long = 0,
 	val error: String? = null,
+	/** Set with [error] when the TV service has no connection left: the channels that are on and can be joined. */
+	val channelsOn: List<BaseItemDto> = emptyList(),
 	/** How the video is reaching the TV, for the Quality panel. */
 	val stream: StreamInfo? = null,
 	/** Goes up each time a new stream starts (e.g. after a quality change), so the picture is rebuilt. */
@@ -55,6 +58,9 @@ data class PlayerUiState(
 	val audioTracks: List<TrackChoice> = emptyList(),
 	val textTracks: List<TrackChoice> = emptyList(),
 )
+
+/** All the connections the TV service allows are in use for other channels. */
+private class NoConnectionLeftException : Exception()
 
 /** What's actually playing: the original file, or the server's conversion of it. */
 data class StreamInfo(
@@ -404,6 +410,15 @@ class KhyloPlayer(
 				// episode as begun, which puts the show in Up next
 				if (recordWatching) reportStart(start)
 				startProgressReports()
+			} catch (err: NoConnectionLeftException) {
+				Timber.i("No connection left for ${item.name}")
+				val on = withContext(Dispatchers.IO) { runCatching { api.get<List<BaseItemDto>>("/LiveTv/OnNow").content }.getOrDefault(emptyList()) }
+				if (isReleased) return@launch
+				_state.value = PlayerUiState(
+					isLoading = false,
+					error = if (on.isEmpty()) "Your TV service has no connection free right now." else "Your TV service is busy with other channels. Join one that's on:",
+					channelsOn = on.take(4),
+				)
 			} catch (err: Exception) {
 				Timber.w(err, "Couldn't start ${item.name}")
 				val message = if (isLive) "This channel couldn't start. Your TV service may be out of connections." else "This couldn't start. Check that the server is reachable."
@@ -526,6 +541,7 @@ class KhyloPlayer(
 			)
 		).content
 
+		if (live && response.errorCode == org.khylo.sdk.model.api.PlaybackErrorCode.RATE_LIMIT_EXCEEDED) throw NoConnectionLeftException()
 		check(response.errorCode == null) { "Server refused playback: ${response.errorCode}" }
 		val mediaSource = requireNotNull(response.mediaSources.firstOrNull { it.id == requestedMediaSourceId } ?: response.mediaSources.firstOrNull()) { "No playable source" }
 		source = mediaSource

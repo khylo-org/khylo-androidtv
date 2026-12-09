@@ -502,7 +502,16 @@ fun PlayerScreen(item: BaseItemDto, startPositionMs: Long?, liveChannelId: Strin
 				KText(message, style = KhyloType.Heading)
 				Spacer(Modifier.height(20.dp))
 				Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-					PlayerPill("Try again", KIcons.Retry, Modifier.focusRequester(errorFocus), onClick = { player.play(item, startPositionMs, mediaSourceId = mediaSourceId, audioStreamIndex = audioStreamIndex, subtitleStreamIndex = subtitleStreamIndex) })
+					// Everyone on the same channel shares one connection, so joining always works
+					state.channelsOn.forEachIndexed { index, channel ->
+						PlayerPill(
+							listOfNotNull(channel.name, channel.currentProgram?.name).joinToString(" · "),
+							KIcons.Play,
+							if (index == 0) Modifier.focusRequester(errorFocus) else Modifier,
+							onClick = { navigator.replace(Route.Player(channel)) },
+						)
+					}
+					PlayerPill("Try again", KIcons.Retry, if (state.channelsOn.isEmpty()) Modifier.focusRequester(errorFocus) else Modifier, onClick = { player.play(item, startPositionMs, mediaSourceId = mediaSourceId, audioStreamIndex = audioStreamIndex, subtitleStreamIndex = subtitleStreamIndex) })
 					PlayerPill("Back", null, Modifier, onClick = { navigator.back() })
 				}
 			}
