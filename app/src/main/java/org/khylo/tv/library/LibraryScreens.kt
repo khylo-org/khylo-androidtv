@@ -356,7 +356,7 @@ fun DetailsScreen(itemId: UUID) {
 				}
 				Column(Modifier.fillMaxWidth(0.6f)) {
 					val eyebrow = if (current.type == BaseItemKind.EPISODE) {
-						listOfNotNull(current.seriesName, current.parentIndexNumber?.let { s -> current.indexNumber?.let { e -> "S$s E$e" } }).joinToString(" · ").uppercase()
+						listOfNotNull(current.seriesName, org.khylo.tv.livechannels.episodeLabel(current.parentIndexNumber, current.indexNumber)).joinToString(" · ").uppercase()
 					} else typeLabel(current)
 					KText(eyebrow, style = KhyloType.Eyebrow)
 					Spacer(Modifier.height(12.dp))
@@ -381,8 +381,11 @@ fun DetailsScreen(itemId: UUID) {
 								val ep = nextEpisode
 								val label = when {
 									ep == null -> "Play"
-									(ep.userData?.playbackPositionTicks ?: 0) > 0 -> "Resume S${ep.parentIndexNumber} E${ep.indexNumber}"
-									else -> "Play S${ep.parentIndexNumber} E${ep.indexNumber}"
+									else -> listOfNotNull(
+										if ((ep.userData?.playbackPositionTicks ?: 0) > 0) "Resume" else "Play",
+										// A special or an episode with no numbers is just "Play", never "Play Snull Enull"
+										org.khylo.tv.livechannels.episodeLabel(ep.parentIndexNumber, ep.indexNumber),
+									).joinToString(" ")
 								}
 								KButton(label, onClick = { ep?.let { navigator.go(Route.Player(it)) } }, icon = KIcons.Play, style = KButtonStyle.Primary, modifier = Modifier.focusRequester(primaryFocus))
 							}

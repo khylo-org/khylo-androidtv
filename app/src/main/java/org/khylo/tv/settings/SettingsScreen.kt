@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import okhttp3.OkHttpClient
+import org.khylo.sdk.api.client.ApiClient
 import org.khylo.tv.core.BuildConfig
 import org.khylo.tv.core.auth.repository.AuthenticationRepository
 import org.khylo.tv.core.auth.repository.ServerRepository
@@ -50,6 +52,7 @@ import org.khylo.tv.app.Route
 import org.khylo.tv.app.navigator
 import org.khylo.tv.data.KhyloPrefs
 import org.khylo.tv.data.KhyloRepository
+import org.khylo.tv.profiles.householdRole
 import org.khylo.tv.design.KIcon
 import org.khylo.tv.design.KIcons
 import org.khylo.tv.design.KSpinner
@@ -168,6 +171,14 @@ private fun AccountSettings() {
 	val authentication = koinInject<AuthenticationRepository>()
 	val user by userRepository.currentUser.collectAsState()
 	val server by serverRepository.currentServer.collectAsState()
+	val apiClient = koinInject<ApiClient>()
+	val http = koinInject<OkHttpClient>()
+	// Only the head of the household signs the TV out; kids profiles don't sign other devices in or approve codes. The
+	// server says; an older one doesn't, and then only a kids profile (limited by rating) is left out.
+	val serverSays by produceState<org.khylo.tv.profiles.HouseholdRole?>(null, user?.id) { value = householdRole(apiClient, http) }
+	val grownUp = user != null && user?.policy?.maxParentalRating == null
+	val isHead = serverSays?.isHead ?: grownUp
+	val canAddDevices = serverSays?.canAddDevices ?: grownUp
 
 	Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
 		Box(Modifier.size(64.dp).clip(RoundedCornerShape(50)).background(KhyloColors.Accent), contentAlignment = Alignment.Center) {
@@ -180,8 +191,11 @@ private fun AccountSettings() {
 	}
 	Spacer(Modifier.height(28.dp))
 	SettingRow("Switch profile", "Pick who's watching, or add someone to this home", "Open") { navigator.go(Route.Profiles) }
-	SettingRow("Sign in another device", "Show a QR code your phone scans to sign in as you", "Show code") { navigator.go(Route.SignInAnotherDevice) }
-	SettingRow("Approve a code", "From a sign-in page where you chose Forgot password, or a device signing in as you", "Type code") { navigator.go(Route.ApproveCode) }
+	if (canAddDevices) {
+		SettingRow("Sign in another device", "Show a QR code your phone scans to sign in as you", "Show code") { navigator.go(Route.SignInAnotherDevice) }
+		SettingRow("Approve a code", "From a sign-in page where you chose Forgot password, or a device signing in as you", "Type code") { navigator.go(Route.ApproveCode) }
+	}
+	if (!isHead) return
 	SettingRow("Sign out of this TV", "You'll need to sign in again with a code or password", "Sign out") {
 		val current = server
 		val stored = current?.let { serverUsers.getStoredServerUsers(it) }?.firstOrNull { it.id == user?.id }

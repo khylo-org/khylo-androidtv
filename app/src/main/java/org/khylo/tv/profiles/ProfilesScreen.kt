@@ -114,7 +114,20 @@ private data class KidsLimits(
 private data class HomeProfiles(
 	@SerialName("Profiles") val profiles: List<HomeProfile> = emptyList(),
 	@SerialName("CanManage") val canManage: Boolean = false,
+	// Null from a server that doesn't say yet
+	@SerialName("IsHeadOfHousehold") val isHeadOfHousehold: Boolean? = null,
+	@SerialName("CanAddDevices") val canAddDevices: Boolean? = null,
 )
+
+/** What the signed-in profile may do with devices; each is null when the server doesn't say (an older one). */
+data class HouseholdRole(val isHead: Boolean?, val canAddDevices: Boolean?)
+
+/**
+ * Whether the signed-in profile is the head of the household (only they sign the TV out) and whether it may let devices
+ * in (everyone but a kids profile). Null when the server can't be reached.
+ */
+suspend fun householdRole(api: ApiClient, http: OkHttpClient): HouseholdRole? =
+	runCatching { HomeProfilesApi(api, http).list().let { HouseholdRole(it.isHeadOfHousehold, it.canAddDevices) } }.getOrNull()
 
 private val json = Json { ignoreUnknownKeys = true }
 private val jsonType = "application/json".toMediaType()

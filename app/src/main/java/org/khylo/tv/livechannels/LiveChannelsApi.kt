@@ -14,8 +14,10 @@ import java.time.Instant
 @Serializable
 data class LiveChannelProgram(
 	@SerialName("ItemId") val itemId: String,
+	@SerialName("Type") val type: String? = null,
 	@SerialName("Name") val name: String = "",
 	@SerialName("SeriesName") val seriesName: String? = null,
+	@SerialName("SeriesId") val seriesId: String? = null,
 	@SerialName("SeasonNumber") val seasonNumber: Int? = null,
 	@SerialName("EpisodeNumber") val episodeNumber: Int? = null,
 	@SerialName("ProductionYear") val productionYear: Int? = null,
@@ -26,18 +28,31 @@ data class LiveChannelProgram(
 	val start: Instant get() = parseUtc(startUtc)
 	val end: Instant get() = parseUtc(endUtc)
 
-	/** "Show · S2 E4 · Episode" or "Movie (1999)". */
+	/** The show's name for an episode, the film's own name for a film. */
 	val title: String get() = seriesName ?: name
+
+	/** "S2 · E4 · Episode name" for an episode, the year for a film. */
 	val detail: String?
 		get() = when {
-			seriesName != null -> listOfNotNull(
-				seasonNumber?.let { s -> episodeNumber?.let { e -> "S$s E$e" } },
-				name,
-			).joinToString(" · ")
+			seriesName != null -> listOfNotNull(episodeLabel(seasonNumber, episodeNumber), name.takeIf { it.isNotBlank() }).joinToString(" · ").ifEmpty { null }
 			productionYear != null -> productionYear.toString()
 			else -> null
 		}
 }
+
+/**
+ * "S2 · E5", "Special · E3" (season 0 is the specials), "E5" or "S2" when only one number is known,
+ * and null when neither is. A missing number is never printed as a number.
+ */
+fun episodeLabel(season: Int?, episode: Int?): String? = listOfNotNull(
+	when {
+		season == null -> null
+		season == 0 -> "Special"
+		season > 0 -> "S$season"
+		else -> null
+	},
+	episode?.takeIf { it > 0 }?.let { "E$it" },
+).joinToString(" · ").ifEmpty { null }
 
 @Serializable
 data class LiveChannel(

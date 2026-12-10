@@ -311,6 +311,8 @@ fun KImage(
 	contentScale: ContentScale = ContentScale.Crop,
 	alignment: Alignment = Alignment.Center,
 	onLoaded: (() -> Unit)? = null,
+	/** Called with why the picture couldn't be had (a 404 means the server has none). */
+	onError: ((Throwable) -> Unit)? = null,
 ) {
 	val context = coil3.compose.LocalPlatformContext.current
 	AsyncImage(
@@ -321,6 +323,7 @@ fun KImage(
 		contentScale = contentScale,
 		alignment = alignment,
 		onSuccess = onLoaded?.let { { _ -> it() } },
+		onError = onError?.let { { state -> it(state.result.throwable) } },
 	)
 }
 

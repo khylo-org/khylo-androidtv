@@ -315,7 +315,7 @@ fun typeLabel(item: BaseItemDto) = when (item.type) {
 
 fun subtitleFor(item: BaseItemDto): String? = when (item.type) {
 	BaseItemKind.EPISODE -> listOfNotNull(
-		item.parentIndexNumber?.let { s -> item.indexNumber?.let { e -> "S$s · E$e" } },
+		org.khylo.tv.livechannels.episodeLabel(item.parentIndexNumber, item.indexNumber),
 		item.name,
 	).joinToString(" · ")
 	BaseItemKind.MOVIE, BaseItemKind.SERIES -> item.productionYear?.toString()
@@ -346,7 +346,8 @@ private fun ItemOptions(item: BaseItemDto, fromUpNext: Boolean, repository: Khyl
 	var armed by remember { mutableStateOf(false) }
 	val hasProgress = (item.userData?.playbackPositionTicks ?: 0L) > 0
 	val isEpisode = item.type == BaseItemKind.EPISODE
-	val episodeLabel = if (isEpisode) " S${item.parentIndexNumber} E${item.indexNumber}" else ""
+	// A special or an episode with no numbers is never printed as "Snull Enull"
+	val episodeLabel = if (isEpisode) org.khylo.tv.livechannels.episodeLabel(item.parentIndexNumber, item.indexNumber)?.let { " $it" }.orEmpty() else ""
 
 	data class Action(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val run: () -> Unit)
 
