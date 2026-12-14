@@ -54,11 +54,15 @@ import org.khylo.tv.core.util.KeyProcessor
 import org.khylo.tv.playback.core.PlaybackManager
 import org.khylo.sdk.api.client.ApiClient
 import org.khylo.sdk.api.sockets.subscribe
+import org.khylo.sdk.model.api.BaseItemDto
 import org.khylo.sdk.model.api.LibraryChangedMessage
 import org.khylo.sdk.model.api.UserDataChangedMessage
 import org.koin.android.ext.android.inject
 import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
+
+// How often Home asks the server for its libraries again while it is showing
+private val LIBRARY_RECHECK = 90.seconds
 
 class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyListener {
 	private val api by inject<ApiClient>()
@@ -82,6 +86,13 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 	private var currentItem: BaseRowItem? = null
 	private var currentRow: ListRow? = null
 	private var justLoaded = true
+
+	// The libraries the "Latest in ..." rows were built from, and the rows either side of them. When a library is added, renamed or
+	// removed those rows are built again from the fresh list, in the same place (see checkLibraries); every other row only refreshes
+	// what it holds.
+	private var libraryKey: String? = null
+	private var latestPrevious: Row? = null
+	private var latestNext: Row? = null
 
 	// Special rows
 	private val notificationsRow by lazy { NotificationsHomeFragmentRow(lifecycleScope, notificationsRepository) }
@@ -108,7 +119,11 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 
 			// Actually add the sections
 			for (section in homesections) when (section) {
-				HomeSectionType.LATEST_MEDIA -> rows.add(helper.loadRecentlyAdded(userViewsRepository.views.first()))
+				HomeSectionType.LATEST_MEDIA -> {
+					val views = userViewsRepository.views.first()
+					libraryKey = libraryKeyOf(views)
+					rows.add(helper.loadRecentlyAdded(views))
+				}
 				HomeSectionType.LIBRARY_TILES_SMALL -> rows.add(HomeFragmentViewsRow(small = false))
 				HomeSectionType.LIBRARY_BUTTONS -> rows.add(HomeFragmentViewsRow(small = true))
 				HomeSectionType.RESUME -> rows.add(helper.loadResumeVideo())
@@ -130,7 +145,18 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				// Add rows in order
 				notificationsRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				nowPlaying.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
-				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+				@Suppress("UNCHECKED_CAST")
+				val homeRows = adapter as MutableObjectAdapter<Row>
+				var latestEnd = -1
+				for (row in rows) {
+					val start = homeRows.size()
+					row.addToRowsAdapter(requireContext(), cardPresenter, homeRows)
+					if (row is HomeFragmentLatestRow) {
+						latestPrevious = homeRows.get(start - 1)
+						latestEnd = homeRows.size()
+					}
+				}
+				if (latestEnd >= 0) latestNext = homeRows.get(latestEnd)
 
 				// Wire up Live TV sibling rows so the On Now row removes the buttons row when empty
 				@Suppress("UNCHECKED_CAST")
@@ -171,8 +197,21 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 					.launchIn(this)
 
 				api.webSocket.subscribe<LibraryChangedMessage>()
-					.onEach { refreshRows(force = true, delayed = false) }
+					.onEach {
+						checkLibraries()
+						refreshRows(force = true, delayed = false)
+					}
 					.launchIn(this)
+
+				// Nothing is pushed for a library that is new and still empty, and a connection can drop without a word: ask again
+				// every 90 seconds while Home is showing
+				launch {
+					while (isActive) {
+						delay(LIBRARY_RECHECK)
+						checkLibraries()
+						refreshRows(force = true, delayed = false)
+					}
+				}
 			}
 		}
 
@@ -203,6 +242,9 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			justLoaded = false
 		}
 
+		// Back on Home: a library may have come or gone while it was out of sight
+		checkLibraries()
+
 		// Update audio queue
 		Timber.i("Updating audio queue in HomeFragment (onResume)")
 		nowPlaying.update(requireContext(), adapter as MutableObjectAdapter<Row>)
@@ -213,6 +255,52 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 
 		Timber.i("Updating audio queue in HomeFragment (onQueueStatusChanged)")
 		nowPlaying.update(requireContext(), adapter as MutableObjectAdapter<Row>)
+	}
+
+	private fun libraryKeyOf(views: Collection<BaseItemDto>) = views.joinToString("|") { "${it.id}:${it.name}:${it.collectionType}" }
+
+	/**
+	 * Asks the server for the libraries. When one was added, renamed or removed, the "Latest in ..." rows are built again from the
+	 * fresh list, in the same place, and the library tiles load again. Nothing else on Home moves, so the card in focus stays put.
+	 * Called when a library change is pushed, when Home comes back and every 90 seconds while it is showing.
+	 */
+	private fun checkLibraries() {
+		lifecycleScope.launch(Dispatchers.IO) {
+			val views = runCatching { userViewsRepository.views.first() }.getOrNull() ?: return@launch
+			val key = libraryKeyOf(views)
+			withContext(Dispatchers.Main) {
+				if (libraryKey == null || key == libraryKey) return@withContext
+				libraryKey = key
+				rebuildLatestRows(views)
+			}
+		}
+	}
+
+	private fun rebuildLatestRows(views: Collection<BaseItemDto>) {
+		@Suppress("UNCHECKED_CAST")
+		val rows = adapter as? MutableObjectAdapter<Row> ?: return
+		val old = rows.filter { ((it as? ListRow)?.adapter as? ItemRowAdapter)?.queryType == QueryType.LatestItems }
+
+		// Where they go: where the first one is now, or between the rows that stood either side of them
+		val at = old.firstOrNull()?.let { rows.indexOf(it) }?.takeIf { it >= 0 }
+			?: latestNext?.let { rows.indexOf(it) }?.takeIf { it >= 0 }
+			?: latestPrevious?.let { rows.indexOf(it) }?.takeIf { it >= 0 }?.plus(1)
+			?: rows.size()
+		old.forEach { rows.remove(it) }
+
+		// Built at the end like every row, then moved to its place
+		val start = rows.size()
+		helper.loadRecentlyAdded(views).addToRowsAdapter(requireContext(), CardPresenter(), rows)
+		val fresh = (start until rows.size()).mapNotNull { rows.get(it) }
+		rows.removeAt(start, fresh.size)
+		fresh.forEachIndexed { i, row -> rows.add(at + i, row) }
+		latestPrevious = rows.get(at - 1)
+		latestNext = rows.get(at + fresh.size)
+
+		// The library tiles show the new list too
+		rows.forEach { row ->
+			((row as? ListRow)?.adapter as? ItemRowAdapter)?.takeIf { it.queryType == QueryType.Views }?.Retrieve()
+		}
 	}
 
 	private fun refreshRows(force: Boolean = false, delayed: Boolean = true) {

@@ -202,6 +202,24 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
         createGrid();
         loadGrid();
         addTools();
+
+        // New media in this library shows up without leaving the grid
+        BrowseGridFragmentHelperKt.refreshWhenLibraryChanges(this, api.getValue());
+    }
+
+    /**
+     * Looks at the library again: when the server says it changed, and every 90 seconds while this grid is showing (a library that
+     * was new and empty sends nothing, and a connection can drop). The titles are swapped in without moving the grid.
+     * <p>
+     * It stays out of the way: a grid that holds more than the first few screens keeps its place (the new titles show the next time it
+     * opens), and so does a grid the viewer has left for the buttons above it, because loading puts the focus back on the grid.
+     * A library that is still empty always loads, so its first titles appear.
+     */
+    public void recheckLibrary() {
+        if (mAdapter == null) return;
+        boolean empty = mAdapter.getItemsLoaded() == 0;
+        if (!empty && (mAdapter.getItemsLoaded() > 100 || mGridView == null || !mGridView.hasFocus())) return;
+        mAdapter.Retrieve();
     }
 
     @Override
@@ -658,6 +676,9 @@ public class BrowseGridFragment extends Fragment implements View.OnKeyListener {
                 break;
         }
         mDirty = false;
+
+        // Loads again when the library changed since it last loaded (on return to the grid, and when the server pushes a change)
+        mAdapter.setReRetrieveTriggers(new ChangeTriggerType[]{ChangeTriggerType.LibraryUpdated});
 
         FilterOptions filters = new FilterOptions();
         filters.setFavoriteOnly(libraryPreferences.get(LibraryPreferences.Companion.getFilterFavoritesOnly()));
