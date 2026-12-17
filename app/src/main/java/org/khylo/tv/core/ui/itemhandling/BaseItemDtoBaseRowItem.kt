@@ -16,6 +16,7 @@ import org.khylo.sdk.model.api.BaseItemKind
 import org.khylo.sdk.model.api.ImageType
 import java.time.format.DateTimeFormatter
 import org.khylo.tv.core.constant.ImageType as BaseRowImageType
+import org.khylo.tv.core.util.displayChannelNumber
 
 open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	item: BaseItemDto,
@@ -77,7 +78,7 @@ open class BaseItemDtoBaseRowItem @JvmOverloads constructor(
 	override fun getSummary(context: Context) = baseItem?.overview
 
 	override fun getSubText(context: Context) = when (baseItem?.type) {
-		BaseItemKind.TV_CHANNEL -> baseItem.number
+		BaseItemKind.TV_CHANNEL -> displayChannelNumber(baseItem.number)
 		BaseItemKind.TV_PROGRAM,
 		BaseItemKind.PROGRAM -> baseItem.episodeTitle ?: baseItem.channelName
 

@@ -84,6 +84,7 @@ import java.util.UUID;
 
 import kotlin.Lazy;
 import timber.log.Timber;
+import org.khylo.tv.core.util.ChannelNumberKt;
 
 public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGuide, View.OnKeyListener {
     protected VlcPlayerInterfaceBinding binding;
@@ -849,7 +850,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
                 tvGuideBinding.channels.addView(placeHolder);
                 displayedChannels = 0;
 
-                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), mAllChannels.get(pageUpStart).getNumber(), mAllChannels.get(mCurrentDisplayChannelStartNdx - 1).getNumber());
+                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), ChannelNumberKt.displayChannelNumber(mAllChannels.get(pageUpStart).getNumber()), ChannelNumberKt.displayChannelNumber(mAllChannels.get(mCurrentDisplayChannelStartNdx - 1).getNumber()));
                 tvGuideBinding.programRows.addView(new GuidePagingButton(requireContext(), guide, pageUpStart, label));
             }
         }
@@ -912,7 +913,7 @@ public class CustomPlaybackOverlayFragment extends Fragment implements LiveTvGui
                 placeHolder.setHeight(Utils.convertDpToPixel(requireContext(), LiveTvGuideFragment.GUIDE_ROW_HEIGHT_DP));
                 tvGuideBinding.channels.addView(placeHolder);
 
-                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), mAllChannels.get(mCurrentDisplayChannelEndNdx + 1).getNumber(), mAllChannels.get(pageDnEnd).getNumber());
+                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), ChannelNumberKt.displayChannelNumber(mAllChannels.get(mCurrentDisplayChannelEndNdx + 1).getNumber()), ChannelNumberKt.displayChannelNumber(mAllChannels.get(pageDnEnd).getNumber()));
                 tvGuideBinding.programRows.addView(new GuidePagingButton(requireContext(), guide, mCurrentDisplayChannelEndNdx + 1, label));
             }
 

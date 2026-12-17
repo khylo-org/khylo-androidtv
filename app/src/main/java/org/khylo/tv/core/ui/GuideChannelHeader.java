@@ -18,6 +18,7 @@ import org.khylo.tv.core.util.ImageHelper;
 import org.khylo.tv.core.util.Utils;
 import org.khylo.sdk.model.api.BaseItemDto;
 import org.koin.java.KoinJavaComponent;
+import org.khylo.tv.core.util.ChannelNumberKt;
 
 public class GuideChannelHeader extends RelativeLayout {
     private AsyncImageView mChannelImage;
@@ -45,7 +46,7 @@ public class GuideChannelHeader extends RelativeLayout {
         this.addView(v);
         this.setFocusable(true);
         ((TextView) findViewById(R.id.channelName)).setText(channel.getName());
-        ((TextView) findViewById(R.id.channelNumber)).setText(channel.getNumber());
+        ((TextView) findViewById(R.id.channelNumber)).setText(ChannelNumberKt.displayChannelNumber(channel.getNumber()));
         mChannelImage = findViewById(R.id.channelImage);
         mFavImage = findViewById(R.id.favImage);
 

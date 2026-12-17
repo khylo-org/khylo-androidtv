@@ -60,6 +60,7 @@ import java.util.UUID;
 import kotlin.Lazy;
 import kotlinx.coroutines.flow.MutableStateFlow;
 import timber.log.Timber;
+import org.khylo.tv.core.util.ChannelNumberKt;
 
 public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.OnKeyListener {
     public static final int GUIDE_ROW_HEIGHT_DP = 55;
@@ -516,7 +517,7 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
                 mChannels.addView(placeHolder);
                 displayedChannels = 0;
 
-                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), mAllChannels.get(pageUpStart).getNumber(), mAllChannels.get(mCurrentDisplayChannelStartNdx - 1).getNumber());
+                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), ChannelNumberKt.displayChannelNumber(mAllChannels.get(pageUpStart).getNumber()), ChannelNumberKt.displayChannelNumber(mAllChannels.get(mCurrentDisplayChannelStartNdx - 1).getNumber()));
                 mProgramRows.addView(new GuidePagingButton(requireContext(), LiveTvGuideFragment.this, pageUpStart, label));
             }
         }
@@ -586,7 +587,7 @@ public class LiveTvGuideFragment extends Fragment implements LiveTvGuide, View.O
                 placeHolder.setHeight(guideRowHeightPx);
                 mChannels.addView(placeHolder);
 
-                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), mAllChannels.get(mCurrentDisplayChannelEndNdx + 1).getNumber(), mAllChannels.get(pageDnEnd).getNumber());
+                String label = TextUtilsKt.getLoadChannelsLabel(requireContext(), ChannelNumberKt.displayChannelNumber(mAllChannels.get(mCurrentDisplayChannelEndNdx + 1).getNumber()), ChannelNumberKt.displayChannelNumber(mAllChannels.get(pageDnEnd).getNumber()));
                 mProgramRows.addView(new GuidePagingButton(requireContext(), LiveTvGuideFragment.this, mCurrentDisplayChannelEndNdx + 1, label));
             }
 

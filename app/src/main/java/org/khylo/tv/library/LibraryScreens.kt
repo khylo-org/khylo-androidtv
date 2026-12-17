@@ -351,7 +351,7 @@ fun DetailsScreen(itemId: UUID) {
 							.shadow(28.dp, RoundedCornerShape(10.dp))
 							.clip(RoundedCornerShape(10.dp))
 							.background(KhyloColors.SurfaceRaised)
-					) { KImage(url, Modifier.fillMaxSize()) }
+					) { KImage(url, Modifier.fillMaxSize(), frameRatio = if (square) 1f else 2f / 3f) }
 					Spacer(Modifier.width(40.dp))
 				}
 				Column(Modifier.fillMaxWidth(0.6f)) {

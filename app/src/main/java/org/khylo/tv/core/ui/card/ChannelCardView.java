@@ -11,6 +11,7 @@ import org.khylo.sdk.model.api.BaseItemDto;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import org.khylo.tv.core.util.ChannelNumberKt;
 
 public class ChannelCardView extends FrameLayout {
     private ViewCardChannelBinding binding = ViewCardChannelBinding.inflate(LayoutInflater.from(getContext()), this, true);
@@ -20,7 +21,8 @@ public class ChannelCardView extends FrameLayout {
     }
 
     public void setItem(final BaseItemDto channel) {
-        if (channel.getNumber() != null) binding.name.setText(channel.getNumber() + " " + channel.getName());
+        String number = ChannelNumberKt.displayChannelNumber(channel.getNumber());
+        if (number != null) binding.name.setText(number + " " + channel.getName());
         else binding.name.setText(channel.getName());
 
         BaseItemDto program = channel.getCurrentProgram();

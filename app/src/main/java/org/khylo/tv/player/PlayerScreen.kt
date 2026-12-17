@@ -94,6 +94,7 @@ import org.koin.compose.koinInject
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
+import org.khylo.tv.core.util.displayChannelNumber
 
 private const val OVERLAY_TIMEOUT_MS = 5_000L
 
@@ -728,7 +729,7 @@ private fun Controls(
 					KText(title, style = KhyloType.Title.copy(fontWeight = FontWeight.Bold), maxLines = 1)
 				}
 				val detail = when {
-					isLive -> listOfNotNull(item.channelNumber, item.name).joinToString("  ·  ")
+					isLive -> listOfNotNull(displayChannelNumber(item.channelNumber), item.name).joinToString("  ·  ")
 					item.type == BaseItemKind.EPISODE -> listOfNotNull(subtitleFor(item), item.name).joinToString("  ·  ")
 					else -> listOfNotNull(item.productionYear?.toString(), item.officialRating).joinToString("  ·  ")
 				}

@@ -242,7 +242,7 @@ fun KCard(
 				.clickable(interactionSource = source, indication = null, onClick = onClick),
 		) {
 			if (imageUrl != null) {
-				KImage(imageUrl, Modifier.fillMaxSize())
+				KImage(imageUrl, Modifier.fillMaxSize(), frameRatio = shape.ratio)
 				if (logoUrl != null) {
 					// A soft shade in the lower corner so any logo reads over the picture
 					Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xB3000000))))
@@ -313,19 +313,35 @@ fun KImage(
 	onLoaded: (() -> Unit)? = null,
 	/** Called with why the picture couldn't be had (a 404 means the server has none). */
 	onError: ((Throwable) -> Unit)? = null,
+	/**
+	 * The shape (width over height) of the frame this picture sits in, when it is a poster-like tile. A picture
+	 * whose own shape is far from it (see [isOffShape]) is shown whole, centred on the card's colour, instead
+	 * of being cropped to fill: a film still where a poster should be is not cut to a tall strip.
+	 */
+	frameRatio: Float? = null,
 ) {
 	val context = coil3.compose.LocalPlatformContext.current
+	var pictureRatio by remember(url) { mutableStateOf<Float?>(null) }
+	val whole = frameRatio != null && pictureRatio?.let { isOffShape(it, frameRatio) } == true
 	AsyncImage(
 		model = remember(url) { coil3.request.ImageRequest.Builder(context).data(url).crossfade(260).build() },
 		contentDescription = null,
 		imageLoader = koinInject<ImageLoader>(),
 		modifier = modifier,
-		contentScale = contentScale,
-		alignment = alignment,
-		onSuccess = onLoaded?.let { { _ -> it() } },
+		contentScale = if (whole) ContentScale.Fit else contentScale,
+		alignment = if (whole) Alignment.Center else alignment,
+		onSuccess = { state ->
+			val size = state.painter.intrinsicSize
+			if (frameRatio != null && size.width > 0f && size.height > 0f) pictureRatio = size.width / size.height
+			onLoaded?.invoke()
+		},
 		onError = onError?.let { { state -> it(state.result.throwable) } },
 	)
 }
+
+/** True when a picture's shape differs from its frame's by more than 25 % (|ln(picture / frame)| > 0.25). */
+fun isOffShape(pictureRatio: Float, frameRatio: Float): Boolean =
+	pictureRatio > 0f && frameRatio > 0f && kotlin.math.abs(kotlin.math.ln(pictureRatio / frameRatio)) > 0.25f
 
 /** Left-to-right fade so text over artwork stays readable. */
 val HeroScrim = Brush.horizontalGradient(

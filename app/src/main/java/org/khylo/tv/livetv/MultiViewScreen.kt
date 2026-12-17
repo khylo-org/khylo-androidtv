@@ -57,6 +57,7 @@ import org.khylo.tv.player.VideoSurface
 import org.khylo.tv.player.rememberKhyloPlayer
 import org.koin.compose.koinInject
 import java.util.UUID
+import org.khylo.tv.core.util.displayChannelNumber
 
 const val MULTI_VIEW_MAX = 4
 
@@ -263,7 +264,7 @@ private fun MultiViewTile(channel: BaseItemDto, hasAudio: Boolean, modifier: Mod
 				Modifier.size(18.dp),
 				if (hasAudio) "Playing sound" else "Muted",
 			)
-			KText(listOfNotNull(channel.channelNumber, channel.name).joinToString(" · "), style = KhyloType.Label, maxLines = 1)
+			KText(listOfNotNull(displayChannelNumber(channel.channelNumber), channel.name).joinToString(" · "), style = KhyloType.Label, maxLines = 1)
 		}
 	}
 }
@@ -361,7 +362,7 @@ private fun ChooserRow(channel: BaseItemDto, repository: KhyloRepository, modifi
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(14.dp),
 	) {
-		KText(channel.channelNumber.orEmpty(), style = KhyloType.Caption, color = if (focused) Color.White else KhyloColors.TextMuted, modifier = Modifier.width(52.dp), maxLines = 1)
+		KText(displayChannelNumber(channel.channelNumber).orEmpty(), style = KhyloType.Caption, color = if (focused) Color.White else KhyloColors.TextMuted, modifier = Modifier.width(52.dp), maxLines = 1)
 		Box(Modifier.size(width = 56.dp, height = 36.dp), contentAlignment = Alignment.Center) {
 			repository.imageUrl(channel, maxWidth = 160)?.let { KImage(it, Modifier.fillMaxSize(), ContentScale.Fit) }
 		}

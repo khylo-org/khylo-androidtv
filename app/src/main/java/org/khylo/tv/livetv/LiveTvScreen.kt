@@ -71,6 +71,7 @@ import org.koin.compose.koinInject
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import org.khylo.tv.core.util.displayChannelNumber
 
 private const val PAGE_SIZE = 60
 private const val WINDOW_MINUTES = 180L
@@ -417,7 +418,7 @@ private fun GuideRow(
 			verticalAlignment = Alignment.CenterVertically,
 			horizontalArrangement = Arrangement.spacedBy(10.dp),
 		) {
-			KText(channel.channelNumber.orEmpty(), style = KhyloType.Caption, color = if (focused) Color.White else KhyloColors.TextMuted, modifier = Modifier.width(44.dp), maxLines = 1)
+			KText(displayChannelNumber(channel.channelNumber).orEmpty(), style = KhyloType.Caption, color = if (focused) Color.White else KhyloColors.TextMuted, modifier = Modifier.width(44.dp), maxLines = 1)
 			Box(Modifier.size(width = 52.dp, height = 34.dp), contentAlignment = Alignment.Center) {
 				repository.imageUrl(channel, maxWidth = 160)?.let { KImage(it, Modifier.fillMaxSize(), ContentScale.Fit) }
 			}
