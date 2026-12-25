@@ -11,12 +11,12 @@
 
 <!-- khylo-downloads:tv -->
 <p align="center">
-<a href="https://github.com/khylo-org/khylo/releases/download/V26.12.18/khylo-tv.apk"><img alt="Download DEV Android TV" src="https://img.shields.io/badge/Download%20DEV-Android%20TV-d97732?style=for-the-badge"></a>
+<a href="https://github.com/khylo-org/khylo/releases/download/V26.12.19/khylo-tv.apk"><img alt="Download DEV Android TV" src="https://img.shields.io/badge/Download%20DEV-Android%20TV-d97732?style=for-the-badge"></a>
 </p>
 
 <p align="center">Needs a Khylo Server to connect to. <a href="https://github.com/khylo-org/khylo/blob/main/Install/android-tv.md">How to install it on your TV</a></p>
 
-<p align="center">To type on the TV: <code>github.com/khylo-org/khylo/releases/download/V26.12.18/khylo-tv.apk</code></p>
+<p align="center">To type on the TV: <code>github.com/khylo-org/khylo/releases/download/V26.12.19/khylo-tv.apk</code></p>
 <!-- /khylo-downloads -->
 
 <!-- khylo-downloads:nav -->

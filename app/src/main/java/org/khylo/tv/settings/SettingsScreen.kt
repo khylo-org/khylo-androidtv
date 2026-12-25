@@ -173,11 +173,12 @@ private fun AccountSettings() {
 	val server by serverRepository.currentServer.collectAsState()
 	val apiClient = koinInject<ApiClient>()
 	val http = koinInject<OkHttpClient>()
-	// Only the head of the household signs the TV out; kids profiles don't sign other devices in or approve codes. The
-	// server says; an older one doesn't, and then only a kids profile (limited by rating) is left out.
+	// Only the head of the household signs the TV out, and every administrator: a TV signed in as the admin account must
+	// never be stuck on it. Kids profiles don't sign other devices in or approve codes. The server says; an older one
+	// doesn't, and then only a kids profile (limited by rating) is left out.
 	val serverSays by produceState<org.khylo.tv.profiles.HouseholdRole?>(null, user?.id) { value = householdRole(apiClient, http) }
 	val grownUp = user != null && user?.policy?.maxParentalRating == null
-	val isHead = serverSays?.isHead ?: grownUp
+	val isHead = user?.policy?.isAdministrator == true || (serverSays?.isHead ?: grownUp)
 	val canAddDevices = serverSays?.canAddDevices ?: grownUp
 
 	Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
