@@ -59,12 +59,22 @@ class UserLoginViewModel(
 	fun authenticate(server: Server, user: User): Flow<LoginState> =
 		authenticationRepository.authenticate(server, AutomaticAuthenticateMethod(user))
 
+	private var loginJob: Job? = null
+
 	fun login(username: String, password: String) {
 		val server = server.value ?: return
+		loginJob?.cancel()
 		_loginState.value = AuthenticatingState
-		authenticationRepository.authenticate(server, CredentialAuthenticateMethod(username, password)).onEach {
+		loginJob = authenticationRepository.authenticate(server, CredentialAuthenticateMethod(username, password)).onEach {
 			_loginState.value = it
 		}.launchIn(viewModelScope)
+	}
+
+	/** Gives up on a name and password sign-in that hasn't finished, so its late answer can't sign anyone in. */
+	fun cancelLogin() {
+		loginJob?.cancel()
+		loginJob = null
+		_loginState.value = null
 	}
 
 	fun clearLoginState() {

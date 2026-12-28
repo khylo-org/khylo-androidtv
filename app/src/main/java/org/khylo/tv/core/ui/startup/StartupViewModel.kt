@@ -3,6 +3,7 @@ package org.khylo.tv.core.ui.startup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -50,8 +51,12 @@ class StartupViewModel(
 	fun getServer(id: UUID) = serverRepository.storedServers.value
 		.find { it.id == id }
 
+	private var usersJob: Job? = null
+
 	fun loadUsers(server: Server) {
-		viewModelScope.launch {
+		// Only the server on screen: a slow answer from the one before must not replace its profiles
+		usersJob?.cancel()
+		usersJob = viewModelScope.launch {
 			val storedUsers = serverUserRepository.getStoredServerUsers(server)
 			_users.value = storedUsers.sortedWith(userComparator)
 

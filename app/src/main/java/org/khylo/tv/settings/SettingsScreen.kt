@@ -62,6 +62,7 @@ import org.khylo.tv.design.KhyloSpacing
 import org.khylo.tv.design.KhyloType
 import org.khylo.tv.design.rememberFocusState
 import org.koin.compose.koinInject
+import timber.log.Timber
 
 private enum class Section(val title: String, val icon: ImageVector) {
 	Account("Profile & account", KIcons.SwitchProfile),
@@ -198,9 +199,11 @@ private fun AccountSettings() {
 	}
 	if (!isHead) return
 	SettingRow("Sign out of this TV", "You'll need to sign in again with a code or password", "Sign out") {
-		val current = server
-		val stored = current?.let { serverUsers.getStoredServerUsers(it) }?.firstOrNull { it.id == user?.id }
-		if (stored != null) authentication.logout(stored)
+		// Signing out never waits for the server, and happens even if the saved sign-in can't be rewritten
+		runCatching {
+			val stored = server?.let { serverUsers.getStoredServerUsers(it) }?.firstOrNull { it.id == user?.id }
+			if (stored != null) authentication.logout(stored)
+		}.onFailure { Timber.e(it, "Couldn't forget the saved sign-in") }
 		sessionRepository.destroyCurrentSession()
 	}
 }

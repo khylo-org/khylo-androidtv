@@ -66,8 +66,10 @@ import org.koin.compose.koinInject
 import java.util.UUID
 
 /** Recommended rows from last time for each library, shown straight away while fresh ones load. */
-private object RecommendedCache {
+internal object RecommendedCache {
 	val rows = mutableMapOf<UUID, List<KhyloRow>>()
+
+	fun clear() = rows.clear()
 }
 
 private enum class LibraryTab(val label: String) {

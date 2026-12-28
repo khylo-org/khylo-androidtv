@@ -103,10 +103,28 @@ fun libraryIcon(view: BaseItemDto): ImageVector {
 
 private data class Tab(val label: String, val route: Route)
 
+/**
+ * What screens keep between visits belongs to the account that loaded it. A new account starts without it, so it
+ * never sees the last one's rows, not even for a moment (a kids profile must never see a grown-up's).
+ */
+private fun forgetLastAccount() {
+	org.khylo.tv.home.HomeRowsCache.clear()
+	org.khylo.tv.home.HandoffBannerCache.clear()
+	org.khylo.tv.library.RecommendedCache.clear()
+	org.khylo.tv.library.LibraryPages.clear()
+	org.khylo.tv.livechannels.GuideCache.clear()
+	SearchMemory.clear()
+	org.khylo.tv.data.WatchStateChanges.clear()
+}
+
 /** The signed-in app: screens fill the TV, with the navigation bar across the top. */
 @Composable
 fun KhyloShell(onExit: () -> Unit) {
-	val navigator = remember { Navigator() }
+	// This shell is built anew for every sign-in and profile switch, and this runs before any screen in it
+	val navigator = remember {
+		forgetLastAccount()
+		Navigator()
+	}
 	ReturnHomeAfterSleep(navigator)
 	val repository = koinInject<KhyloRepository>()
 	// Handoff: another of the viewer's devices sent something here, so it starts right where they were

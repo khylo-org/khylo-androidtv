@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,6 +48,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -57,6 +59,7 @@ import org.khylo.tv.core.R
 import org.khylo.tv.core.auth.model.ApiClientErrorLoginState
 import org.khylo.tv.core.auth.model.AuthenticatedState
 import org.khylo.tv.core.auth.model.AuthenticatingState
+import org.khylo.tv.core.auth.model.ConnectedQuickConnectState
 import org.khylo.tv.core.auth.model.ConnectedState
 import org.khylo.tv.core.auth.model.ConnectingState
 import org.khylo.tv.core.auth.model.LoginState
@@ -98,16 +101,29 @@ private sealed interface Step {
 	data class Code(val server: Server) : Step
 }
 
-/** Connect to a Khylo server and sign in. Ends when the session starts (the root then shows the app). */
+/**
+ * Connect to a Khylo server and sign in. Ends when the session starts (the root then shows the app).
+ * [signingIn] is true while that sign-in is being finished, with the splash drawn over these screens.
+ */
 @Composable
-fun StartupFlow(onExit: () -> Unit) {
+fun StartupFlow(onExit: () -> Unit, signingIn: Boolean = false) {
 	val startup = koinViewModel<StartupViewModel>()
 	val scope = rememberCoroutineScope()
 	var step by remember { mutableStateOf<Step>(Step.Loading) }
 	var history by remember { mutableStateOf(listOf<Step>()) }
 	var pickMessage by remember { mutableStateOf<String?>(null) }
+	// The server being connected to from the list, if any
+	var picking by remember { mutableStateOf<Job?>(null) }
+
+	// Moving on gives up on it: its late answer must not move the screen
+	fun dropPick() {
+		picking?.cancel()
+		picking = null
+		pickMessage = null
+	}
 
 	fun goTo(next: Step, remember: Boolean = true) {
+		dropPick()
 		if (remember && step != Step.Loading) history = history + step
 		step = next
 	}
@@ -120,12 +136,13 @@ fun StartupFlow(onExit: () -> Unit) {
 
 	fun goBack() {
 		if (history.isEmpty()) onExit() else {
+			dropPick()
 			step = history.last()
 			history = history.dropLast(1)
 		}
 	}
 
-	BackHandler { goBack() }
+	BackHandler(enabled = !signingIn) { goBack() }
 
 	Box(Modifier.fillMaxSize().background(KhyloColors.Background)) {
 		when (val current = step) {
@@ -135,10 +152,13 @@ fun StartupFlow(onExit: () -> Unit) {
 				message = pickMessage,
 				onPick = { picked ->
 					// A server found on the network isn't saved yet; sign-in needs it saved, and it must be this server
-					scope.launch {
-						pickMessage = null
+					dropPick()
+					picking = scope.launch {
 						var handled = false
-						val saved = startup.getServer(picked.id) ?: when (val added = startup.addServer(picked.address).first { it is ConnectedState || it is UnableToConnectState }) {
+						val known = startup.getServer(picked.id)
+						// A server this TV doesn't know yet takes a moment, so the press visibly does something
+						if (known == null) pickMessage = "Connecting to ${picked.address}…"
+						val saved = known ?: when (val added = startup.addServer(picked.address).first { it is ConnectedState || it is UnableToConnectState }) {
 							is ConnectedState -> startup.getServer(added.id)
 							is UnableToConnectState -> {
 								handled = true
@@ -458,6 +478,7 @@ private fun ProfilesStep(
 	val scope = rememberCoroutineScope()
 	var signingIn by remember { mutableStateOf<UUID?>(null) }
 	var message by remember { mutableStateOf<String?>(null) }
+	var attempt by remember { mutableStateOf<Job?>(null) }
 	LaunchedEffect(server) { startup.loadUsers(server) }
 
 	// A secure server whose profiles don't load may have a new certificate; if so, the owner is asked about it
@@ -476,7 +497,9 @@ private fun ProfilesStep(
 	fun pick(user: User) {
 		signingIn = user.id
 		message = null
-		scope.launch {
+		// Only the latest press counts: an earlier profile's late answer must not sign that one in
+		attempt?.cancel()
+		attempt = scope.launch {
 			startup.authenticate(server, user).collect { state ->
 				when (state) {
 					RequireSignInState -> {
@@ -560,6 +583,8 @@ private fun PasswordStep(server: Server, initialUsername: String, onCode: () -> 
 	val passwordFocus = remember { FocusRequester() }
 
 	LaunchedEffect(Unit) { if (initialUsername.isNotEmpty()) runCatching { passwordFocus.requestFocus() } }
+	// Leaving this screen gives up on a sign-in still waiting for the server
+	DisposableEffect(Unit) { onDispose { login.cancelLogin() } }
 
 	val busy = state == AuthenticatingState
 	val error = when (state) {
@@ -613,14 +638,28 @@ private fun CodeStep(server: Server) {
 		login.clearLoginState()
 		login.initiateQuickconnect()
 	}
+	// Leaving this screen withdraws the code: approving it later must not sign the TV in over whoever is using it
+	DisposableEffect(Unit) { onDispose { login.clearLoginState() } }
 	val state by login.quickConnectState.collectAsState()
 	val code = (state as? PendingQuickConnectState)?.code
+	val result by login.loginState.collectAsState()
+	// Approved, but signing in then failed: say so, instead of a spinner that never stops
+	val failed = state == ConnectedQuickConnectState && result != null && result != AuthenticatingState && result != AuthenticatedState
+	val scope = rememberCoroutineScope()
 
 	// Where a phone goes to approve: the server's web app
 	val webBase by produceState<String?>(null, server.address) { value = findWebApp(http, server.address) }
 
-	StepFrame("Sign in with a code", "On your phone or computer, open Khylo → Add a device, and enter this code. Or scan the QR code.") {
+	StepFrame("Sign in with a code", "On your phone or computer, open Khylo → Add a device, and enter this code. Or scan the QR code.", focusKey = failed) {
 		when {
+			failed -> {
+				KText("The code was approved, but this TV couldn't sign in. Check that the server is on.", style = KhyloType.Body)
+				Spacer(Modifier.height(24.dp))
+				KButton("Get a new code", onClick = {
+					login.clearLoginState()
+					scope.launch { login.initiateQuickconnect() }
+				}, style = KButtonStyle.Primary)
+			}
 			state is UnavailableQuickConnectState -> KText("Signing in with a code is turned off on this server.", style = KhyloType.Body)
 			missingServer -> KText("Couldn't start sign-in for this server. Go back and add it with its address.", style = KhyloType.Body)
 			code == null -> KSpinner()

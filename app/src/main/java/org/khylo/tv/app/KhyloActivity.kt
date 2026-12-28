@@ -36,6 +36,7 @@ import org.khylo.tv.data.KhyloRepository
 import org.khylo.tv.design.KhyloColors
 import org.khylo.tv.player.KhyloPlayerFactory
 import org.khylo.tv.startup.StartupFlow
+import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.compose.koinInject
 import org.koin.dsl.module
@@ -56,12 +57,28 @@ val khyloModule = module {
 	}
 }
 
+private val pressesAndArrows = setOf(
+	android.view.KeyEvent.KEYCODE_DPAD_UP,
+	android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+	android.view.KeyEvent.KEYCODE_DPAD_LEFT,
+	android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+	android.view.KeyEvent.KEYCODE_DPAD_CENTER,
+	android.view.KeyEvent.KEYCODE_ENTER,
+	android.view.KeyEvent.KEYCODE_NUMPAD_ENTER,
+)
+
 /** The one screen of Khylo TV: sign-in until there's a session, then the app. */
 class KhyloActivity : ComponentActivity() {
 	/** The Khylo intro plays once each time the app starts; any button skips it. */
 	private var introPlaying by androidx.compose.runtime.mutableStateOf(false)
 
+	private val sessions: SessionRepository by inject()
+
 	override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+		// A sign-in is being finished: the start screen under the splash must not take presses
+		if (event.keyCode in pressesAndArrows && sessions.currentSession.value == null &&
+			sessions.state.value == SessionRepositoryState.SWITCHING_SESSION
+		) return true
 		// A keyboard's Esc works like the remote's Back (keyboards on the TV, scrcpy, the emulator)
 		if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE && !introPlaying) {
 			if (event.action == android.view.KeyEvent.ACTION_UP) onBackPressedDispatcher.onBackPressed()
@@ -113,15 +130,21 @@ private fun KhyloRoot(onExit: () -> Unit) {
 
 	Box(Modifier.fillMaxSize().background(KhyloColors.Background)) {
 		when {
-			state != SessionRepositoryState.READY -> Splash()
-			session != null && user == null -> Splash()
+			session != null && (state != SessionRepositoryState.READY || user == null) -> Splash()
+			state == SessionRepositoryState.RESTORING_SESSION -> Splash()
 			session != null -> {
 				// Live updates from the server (remote control, refreshed libraries)
 				LaunchedEffect(session) { socketHandler.updateSession() }
 				// A new profile starts the app fresh, on its own Home
 				androidx.compose.runtime.key(session?.userId) { KhyloShell(onExit = onExit) }
 			}
-			else -> StartupFlow(onExit = onExit)
+			else -> {
+				// While a sign-in is being finished the start screens stay where they are, under the splash: they are
+				// waiting to hear how it went (a saved sign-in the server no longer takes then asks for the password)
+				val signingIn = state == SessionRepositoryState.SWITCHING_SESSION
+				StartupFlow(onExit = onExit, signingIn = signingIn)
+				if (signingIn) Splash()
+			}
 		}
 	}
 }

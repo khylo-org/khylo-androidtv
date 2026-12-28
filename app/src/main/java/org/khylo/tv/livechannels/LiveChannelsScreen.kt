@@ -257,8 +257,12 @@ fun LiveChannelsScreen() {
 }
 
 /** The guide from last time, shown straight away (back from watching) while it refreshes. */
-private object GuideCache {
+internal object GuideCache {
 	var channels: List<LiveChannel>? = null
+
+	fun clear() {
+		channels = null
+	}
 }
 
 private fun List<LiveChannelProgram>.airingAt(now: Instant) = firstOrNull { !now.isBefore(it.start) && now.isBefore(it.end) }

@@ -72,6 +72,11 @@ import org.koin.compose.koinInject
 object HomeRowsCache {
 	var rows: List<KhyloRow>? = null
 	var featured: List<BaseItemDto> = emptyList()
+
+	fun clear() {
+		rows = null
+		featured = emptyList()
+	}
 }
 
 /**
@@ -93,6 +98,9 @@ object HandoffBannerCache {
 		seen.entries.removeAll { now - it.value.second > KeepForMs }
 		return seen.values.map { it.first }
 	}
+
+	@Synchronized
+	fun clear() = seen.clear()
 }
 
 /** Where text starts on full-bleed screens: clear of the rail, plus breathing room. */
